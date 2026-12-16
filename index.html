@@ -18,6 +18,7 @@
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/nunito-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/img/portada-peinado.webp" as="image" type="image/webp" />
     <link rel="stylesheet" href="/css/base.css" />
     <link rel="stylesheet" href="/css/components.css" />
     <script type="application/ld+json">
@@ -71,114 +72,173 @@
     </header>
 
     <main id="contenido">
-      <!-- Portada -->
+      <!-- Portada: la foto se funde con el fondo, sin marco -->
       <section class="hero" aria-labelledby="hero-titulo">
+        <div class="hero__foto">
+          <img
+            src="/img/portada-peinado.webp"
+            alt="Estilista secando y dando forma al cabello de una clienta"
+            width="1000"
+            height="1415"
+            fetchpriority="high"
+          />
+          <p class="sello sello--portada"><span>Rehabilitación</span> capilar</p>
+          <div class="tarjeta-flotante">
+            <strong>Lunes a sábado</strong>
+            <small>8:00 a. m. – 7:00 p. m.</small>
+          </div>
+        </div>
+        <svg class="ramita ramita--portada" viewBox="0 0 120 220" aria-hidden="true">
+          <path d="M58 216C56 170 60 110 74 8" />
+          <path d="M59 182c-18-6-30-20-33-38 17 5 29 19 33 38z" />
+          <path d="M61 150c17-9 27-24 28-42-16 8-26 23-28 42z" />
+          <path d="M63 118c-17-7-27-21-29-39 16 6 26 20 29 39z" />
+          <path d="M66 88c15-10 23-25 23-42-14 9-22 24-23 42z" />
+          <path d="M69 58c-14-7-22-19-23-34 13 6 21 18 23 34z" />
+        </svg>
         <div class="contenedor hero__grid">
           <div class="hero__texto">
+            <p class="eyebrow">Beauty &amp; Nails en Los Corales, Valledupar</p>
             <h1 id="hero-titulo">Sacamos a la luz la belleza que hay en ti</h1>
-            <p class="hero__lead">Rehabilitación capilar, belleza y uñas en Los Corales, Valledupar.</p>
+            <p class="hero__lead">Rehabilitación capilar, belleza y uñas con atención profesional. Reserva en línea en un par de minutos.</p>
             <div class="hero__acciones">
-              <a class="btn btn--dorado btn--lg" href="/reservar">Reservar mi cita</a>
-              <a class="btn btn--claro-borde btn--lg" href="/ingresar#mis-reservas">Ver mis reservas</a>
+              <a class="btn btn--lg" href="/reservar">Reservar mi cita</a>
+              <a class="btn btn--lg btn--borde" href="/ingresar#mis-reservas">Ver mis reservas</a>
             </div>
-            <p class="hero__nota">Reserva sin crear cuenta. Te confirmamos la cita por WhatsApp.</p>
-          </div>
-          <div class="hero__media">
-            <div class="arco">
-              <img
-                src="/img/cabello-secado.webp"
-                alt="Estilista secando y dando forma al cabello de una clienta"
-                width="516"
-                height="580"
-                fetchpriority="high"
-              />
-            </div>
-            <div class="tarjeta-flotante">
-              <strong>Lunes a sábado</strong>
-              <small>8:00 a. m. – 7:00 p. m.</small>
-            </div>
+            <ul class="confianza">
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /><path d="M8 12.5l2.7 2.7L16.5 9.5" /></svg>
+                Sin crear cuenta
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" /></svg>
+                Te confirmamos por WhatsApp
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><path d="M12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" /></svg>
+                Los Corales, Valledupar
+              </li>
+            </ul>
           </div>
         </div>
       </section>
 
       <!-- Quiénes somos -->
-      <section class="quienes" aria-labelledby="quienes-titulo">
-        <div class="contenedor">
-          <div class="quienes__card">
-            <div class="quienes__img">
-              <img
-                src="/img/salon-interior.webp"
-                alt="Interior del salón Spazio con puestos de peinado y espejos iluminados"
-                width="506"
-                height="560"
-                loading="lazy"
-              />
-            </div>
-            <div class="quienes__body">
-              <p class="eyebrow">Quiénes somos</p>
-              <h2 id="quienes-titulo">Belleza y bienestar con cuidado profesional</h2>
-              <p>
-                Spazio Beauty &amp; Nails es un centro especializado en rehabilitación capilar. Reserva tu cita en línea y
-                recibe la confirmación por WhatsApp.
-              </p>
-              <dl class="cifras">
-                <div>
-                  <dt>3.227</dt>
-                  <dd>seguidores en Instagram</dd>
-                </div>
-                <div>
-                  <dt>120</dt>
-                  <dd>publicaciones con nuestro trabajo</dd>
-                </div>
-                <div>
-                  <dt>1</dt>
-                  <dd>sede en Los Corales</dd>
-                </div>
-              </dl>
-              <a class="btn btn--borde" href="/servicios">Ver servicios</a>
-            </div>
+      <section class="seccion historia" aria-labelledby="quienes-titulo">
+        <div class="contenedor historia__grid">
+          <div class="historia__foto">
+            <img
+              src="/img/salon-interior.webp"
+              alt="Interior del salón Spazio con puestos de peinado y espejos iluminados"
+              width="506"
+              height="560"
+              loading="lazy"
+            />
+            <p class="sello sello--historia">Nuestro <span>salón</span></p>
           </div>
+          <div class="historia__texto">
+            <p class="eyebrow">Quiénes somos</p>
+            <h2 id="quienes-titulo">Belleza y bienestar con cuidado profesional</h2>
+            <p>
+              Spazio Beauty &amp; Nails es un centro especializado en rehabilitación capilar, belleza y uñas en Los Corales.
+              Reserva en línea y recibe la confirmación por WhatsApp.
+            </p>
+            <a class="enlace-flecha" href="/nosotros">Conoce el salón</a>
+          </div>
+          <dl class="historia__cifras">
+            <div>
+              <dt>3.227</dt>
+              <dd>seguidores en Instagram</dd>
+            </div>
+            <div>
+              <dt>120</dt>
+              <dd>publicaciones con nuestro trabajo</dd>
+            </div>
+            <div>
+              <dt>1</dt>
+              <dd>sede en Los Corales</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Servicios por categoría -->
+      <section class="seccion categorias" aria-labelledby="servicios-titulo">
+        <div class="contenedor">
+          <div class="categorias__cabeza">
+            <div>
+              <p class="eyebrow">Servicios</p>
+              <h2 id="servicios-titulo">Lo que hacemos en Spazio</h2>
+            </div>
+            <a class="enlace-flecha" href="/servicios">Ver todos los servicios</a>
+          </div>
+          <ul class="categorias__lista">
+            <li>
+              <a class="categoria-card" href="/reservar?categoria=cabello">
+                <img src="/img/servicio-cabello.webp" alt="Lavado y tratamiento capilar en el lavacabezas" width="1100" height="733" loading="lazy" />
+                <span class="categoria-card__pie">
+                  <span><strong>Cabello</strong><span>Rehabilitación y tratamientos</span></span>
+                  <span class="flecha" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="categoria-card" href="/reservar?categoria=unas">
+                <img src="/img/servicio-unas.webp" alt="Manos con manicure en esmalte rojo" width="800" height="1200" loading="lazy" />
+                <span class="categoria-card__pie">
+                  <span><strong>Uñas</strong><span>Manicure, pedicure y diseño</span></span>
+                  <span class="flecha" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="categoria-card" href="/reservar?categoria=belleza">
+                <img src="/img/servicio-facial.webp" alt="Clienta relajada durante un tratamiento facial" width="1100" height="733" loading="lazy" />
+                <span class="categoria-card__pie">
+                  <span><strong>Belleza</strong><span>Facial, cejas y bienestar</span></span>
+                  <span class="flecha" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="categoria-card" href="/reservar">
+                <img src="/img/servicio-esmalte.webp" alt="Aplicación de esmalte en las uñas" width="800" height="1198" loading="lazy" />
+                <span class="categoria-card__pie">
+                  <span><strong>Todos</strong><span>Elige entre todo el catálogo</span></span>
+                  <span class="flecha" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+                </span>
+              </a>
+            </li>
+          </ul>
         </div>
       </section>
 
       <!-- Cómo reservar -->
-      <section class="seccion" aria-labelledby="pasos-titulo">
+      <section class="seccion pasos-seccion" aria-labelledby="pasos-titulo">
         <div class="contenedor">
-          <div class="seccion__titulo revelar">
+          <div class="seccion__titulo">
             <p class="eyebrow">Cómo reservar</p>
             <h2 id="pasos-titulo">Reserva en 4 pasos</h2>
             <p>Sin crear cuenta y sin llamadas: eliges, agendas y recibes tu código de reserva al instante.</p>
           </div>
-          <ol class="pasos revelar">
+          <ol class="pasos">
             <li class="paso">
-              <div class="paso__foto">
-                <span class="paso__num" aria-hidden="true">1</span>
-                <img src="/img/belleza-facial.webp" alt="" width="336" height="286" loading="lazy" />
-              </div>
+              <span class="paso__num" aria-hidden="true">1</span>
               <h3>Elige</h3>
               <p>Escoge el servicio que necesitas.</p>
             </li>
             <li class="paso">
-              <div class="paso__foto">
-                <span class="paso__num" aria-hidden="true">2</span>
-                <img src="/img/cabello-secado.webp" alt="" width="516" height="580" loading="lazy" />
-              </div>
+              <span class="paso__num" aria-hidden="true">2</span>
               <h3>Selecciona</h3>
               <p>Elige el día y la hora que mejor te queden.</p>
             </li>
             <li class="paso">
-              <div class="paso__foto">
-                <span class="paso__num" aria-hidden="true">3</span>
-                <img src="/img/salon-panoramica.webp" alt="" width="640" height="395" loading="lazy" />
-              </div>
+              <span class="paso__num" aria-hidden="true">3</span>
               <h3>Agenda</h3>
               <p>Escribe tu nombre, celular y dirección.</p>
             </li>
             <li class="paso">
-              <div class="paso__foto">
-                <span class="paso__num" aria-hidden="true">4</span>
-                <img src="/img/unas-manicure.webp" alt="" width="336" height="286" loading="lazy" />
-              </div>
+              <span class="paso__num" aria-hidden="true">4</span>
               <h3>Confirma</h3>
               <p>Recibe tu código y nosotros te confirmamos la cita.</p>
             </li>
@@ -186,113 +246,29 @@
         </div>
       </section>
 
-      <!-- Lo que hacemos -->
-      <section class="seccion" aria-labelledby="servicios-titulo">
+      <!-- Franja con foto: profundidad con degradado vino sobre la imagen -->
+      <section class="franja" aria-labelledby="franja-titulo">
         <div class="contenedor">
-          <div class="seccion__titulo revelar">
-            <p class="eyebrow">Servicios</p>
-            <h2 id="servicios-titulo">Lo que hacemos en Spazio</h2>
-            <p>Rehabilitación capilar, belleza y uñas, con atención profesional.</p>
-          </div>
-          <div class="vitrina revelar">
-            <div class="vitrina__circulo">
-              <img
-                data-vitrina-img
-                src="/img/cabello-lavado-circulo.webp"
-                alt="Tratamiento de rehabilitación capilar en el lavacabezas"
-                width="440"
-                height="440"
-                loading="lazy"
-              />
-            </div>
-            <ul class="vitrina__lista">
-              <li>
-                <button
-                  class="vitrina__item"
-                  type="button"
-                  aria-pressed="false"
-                  data-img="/img/unas-manicure.webp"
-                  data-alt="Manicurista aplicando esmalte"
-                >
-                  <img src="/img/unas-manicure.webp" alt="" width="74" height="74" loading="lazy" />
-                  <span>
-                    <strong>Uñas</strong>
-                    <span>Manicure y cuidado de uñas con acabado impecable.</span>
-                  </span>
-                </button>
-              </li>
-              <li>
-                <button
-                  class="vitrina__item"
-                  type="button"
-                  aria-pressed="true"
-                  data-img="/img/cabello-lavado-circulo.webp"
-                  data-alt="Tratamiento de rehabilitación capilar en el lavacabezas"
-                >
-                  <img src="/img/cabello-lavado.webp" alt="" width="74" height="74" loading="lazy" />
-                  <span>
-                    <strong>Rehabilitación capilar</strong>
-                    <span>Tratamientos para recuperar la salud, la fuerza y el brillo de tu cabello.</span>
-                  </span>
-                </button>
-              </li>
-              <li>
-                <button
-                  class="vitrina__item"
-                  type="button"
-                  aria-pressed="false"
-                  data-img="/img/belleza-facial.webp"
-                  data-alt="Limpieza facial con mascarilla"
-                >
-                  <img src="/img/belleza-facial.webp" alt="" width="74" height="74" loading="lazy" />
-                  <span>
-                    <strong>Belleza y cuidado profesional</strong>
-                    <span>Bienestar y cuidado personal con atención dedicada.</span>
-                  </span>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- Nuestro trabajo -->
-      <section class="seccion" aria-labelledby="trabajo-titulo">
-        <div class="contenedor">
-          <div class="trabajo revelar">
-            <div class="seccion__titulo">
-              <p class="eyebrow">Nuestro trabajo</p>
-              <h2 id="trabajo-titulo">Mira lo que hacemos y agenda tu cita</h2>
-            </div>
-            <div class="tarjetas">
-              <article class="tarjeta-trabajo">
-                <img src="/img/cabello-lavado.webp" alt="Lavado y tratamiento capilar" width="336" height="286" loading="lazy" />
-                <h3>Cabello</h3>
-                <a class="btn btn--sm" href="/reservar?categoria=cabello">Reservar</a>
-              </article>
-              <article class="tarjeta-trabajo">
-                <img src="/img/unas-manicure.webp" alt="Manicure con esmalte vino" width="336" height="286" loading="lazy" />
-                <h3>Uñas</h3>
-                <a class="btn btn--sm" href="/reservar?categoria=unas">Reservar</a>
-              </article>
-              <article class="tarjeta-trabajo">
-                <img src="/img/belleza-facial.webp" alt="Limpieza facial con mascarilla" width="336" height="286" loading="lazy" />
-                <h3>Belleza y bienestar</h3>
-                <a class="btn btn--sm" href="/reservar?categoria=belleza">Reservar</a>
-              </article>
+          <div class="franja__caja">
+            <img class="franja__foto" src="/img/servicio-secado.webp" alt="" width="900" height="1349" loading="lazy" />
+            <div class="franja__texto">
+              <p class="sello sello--franja">Sin <span>crear cuenta</span></p>
+              <h2 id="franja-titulo">Tu momento en Spazio empieza aquí</h2>
+              <p>Elige el servicio, el día y la hora. Te confirmamos la cita por WhatsApp.</p>
+              <a class="btn btn--dorado btn--lg" href="/reservar">Reservar mi cita</a>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Ubicación y horarios -->
-      <section class="seccion seccion--crema" aria-labelledby="visitanos-titulo">
+      <section class="seccion visitanos" aria-labelledby="visitanos-titulo">
         <div class="contenedor">
-          <div class="seccion__titulo revelar">
+          <div class="seccion__titulo">
             <p class="eyebrow">Visítanos</p>
             <h2 id="visitanos-titulo">Te esperamos en Los Corales</h2>
           </div>
-          <div class="contacto-grid revelar">
+          <div class="contacto-grid">
             <div class="contacto-card">
               <h3>Ubicación</h3>
               <p>Calle 1 #19C-66, Los Corales<br />Valledupar, Cesar</p>

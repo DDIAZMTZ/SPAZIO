@@ -115,10 +115,13 @@ y `max_active_appointments` (reservas activas por celular, por defecto 3).
 
 ### 4. Fotos
 
-Las fotos de `img/` son provisionales: salen de la maqueta del documento de arquitectura. Para cambiarlas por las del Instagram del salón, reemplaza cada archivo por otro **con el mismo nombre** en formato WebP (unos 800 px de ancho):
+- **Fotos de servicios** (`portada-peinado`, `servicio-cabello`, `servicio-unas`, `servicio-esmalte`, `servicio-facial`, `servicio-secado`): fotos de referencia de [Pexels](https://www.pexels.com/license/) (uso comercial gratuito, sin atribución obligatoria). No muestran el salón ni a su equipo.
+- **Fotos del salón** (`salon-interior`, `salon-panoramica` y la galería de `/reservar`): salen del documento de arquitectura.
+
+Para usar fotos propias, reemplaza cada archivo por otro **con el mismo nombre** en WebP (unos 1000 px de ancho para la portada y 800 px para el resto):
 
 ```bash
-magick foto.jpg -resize 800x800^ -quality 82 img/unas-manicure.webp
+magick foto.jpg -resize 1000x -quality 80 img/portada-peinado.webp
 ```
 
 ## Seguridad aplicada
