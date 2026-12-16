@@ -130,8 +130,9 @@
   color: var(--vino);
 }
 .marca__emblema {
-  width: 52px;
-  height: 52px;
+  width: 76px;
+  height: 76px;
+  transition: width 0.25s ease, height 0.25s ease;
   border-radius: 50%;
   border: 2px solid var(--dorado);
   padding: 2px;
@@ -144,7 +145,8 @@
 }
 .marca__nombre {
   font-family: var(--font-titulo);
-  font-size: 2rem;
+  font-size: 2.6rem;
+  transition: font-size 0.25s ease;
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--vino);
@@ -153,13 +155,31 @@
   justify-self: end;
   margin-top: 0.12rem;
   font-family: var(--font-titulo);
-  font-size: 0.95rem;
+  font-size: 1.15rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #9a7352;
+  transition: font-size 0.25s ease;
 }
 .marca--grande {
   gap: 1.1rem;
+}
+/* Al bajar, el encabezado se compacta para dejar ver el contenido */
+.header .header__inner {
+  transition: min-height 0.25s ease;
+}
+.header.is-scrolled .header__inner {
+  min-height: 74px;
+}
+.header.is-scrolled .marca__emblema {
+  width: 56px;
+  height: 56px;
+}
+.header.is-scrolled .marca__nombre {
+  font-size: 2.05rem;
+}
+.header.is-scrolled .marca__linea {
+  font-size: 0.95rem;
 }
 .marca--grande .marca__emblema {
   width: 96px;
@@ -292,15 +312,24 @@
   .marca {
     gap: 0.6rem;
   }
-  .marca__emblema {
-    width: 44px;
-    height: 44px;
+  :root {
+    --header-h: 80px;
   }
-  .marca__nombre {
-    font-size: 1.65rem;
+  .marca__emblema,
+  .header.is-scrolled .marca__emblema {
+    width: 58px;
+    height: 58px;
   }
-  .marca__linea {
-    font-size: 0.8rem;
+  .marca__nombre,
+  .header.is-scrolled .marca__nombre {
+    font-size: 1.95rem;
+  }
+  .marca__linea,
+  .header.is-scrolled .marca__linea {
+    font-size: 0.88rem;
+  }
+  .header.is-scrolled .header__inner {
+    min-height: var(--header-h);
   }
 }
 
@@ -355,56 +384,21 @@
   align-items: center;
   gap: clamp(2.5rem, 5vw, 4.5rem);
 }
-.hero__marca {
-  display: flex;
-  align-items: center;
-  gap: clamp(1.2rem, 2.6vw, 2rem);
-  margin-bottom: clamp(1.6rem, 3vw, 2.2rem);
-}
-.hero__emblema {
-  flex: none;
-  width: clamp(104px, 11vw, 150px);
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 3px solid var(--dorado);
-  padding: 5px;
-  background: var(--vino);
-  box-shadow: 0 0 0 10px rgba(201, 162, 126, 0.1), 0 24px 50px rgba(0, 0, 0, 0.45);
-}
 .hero h1 {
-  display: grid;
-  margin: 0;
-  color: var(--crema);
-  line-height: 0.86;
-}
-.hero__nombre {
-  font-size: clamp(4.4rem, 10.5vw, 8.4rem);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-.hero__linea {
-  justify-self: end;
-  margin-top: 0.5rem;
-  font-size: clamp(1.35rem, 2.5vw, 2.05rem);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--dorado);
-}
-.hero__lema {
-  font-family: var(--font-titulo);
-  font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+  margin: 0 0 1.2rem;
+  max-width: 12ch;
+  font-size: clamp(3.3rem, 7vw, 5.8rem);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
   color: var(--crema);
-  max-width: 24ch;
-  margin: 0 0 0.8rem;
 }
 .hero__lead {
-  color: rgba(248, 240, 234, 0.78);
-  font-size: 1.06rem;
-  max-width: 36rem;
-  margin-bottom: 2rem;
+  color: rgba(248, 240, 234, 0.85);
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  line-height: 1.5;
+  max-width: 34rem;
+  margin-bottom: 2.2rem;
 }
 .hero__acciones {
   display: flex;
@@ -413,7 +407,7 @@
 }
 .hero__nota {
   margin: 1.1rem 0 0;
-  font-size: 0.88rem;
+  font-size: 0.98rem;
   color: rgba(248, 240, 234, 0.66);
 }
 .hero__media {
@@ -475,17 +469,7 @@
   .hero__texto {
     text-align: center;
   }
-  .hero__marca {
-    flex-direction: column;
-    gap: 1.1rem;
-  }
-  .hero h1 {
-    justify-items: center;
-  }
-  .hero__linea {
-    justify-self: center;
-  }
-  .hero__lema,
+  .hero h1,
   .hero__lead {
     margin-inline: auto;
   }
