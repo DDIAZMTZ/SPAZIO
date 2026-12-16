@@ -26,6 +26,8 @@ Mientras `js/config.js` no tenga los datos de Supabase, el sitio funciona solo c
 
 ## Puesta en marcha
 
+> **En producción:** https://spazio-phi.vercel.app (proyecto `spazio` del equipo SPAZIO en Vercel). Cada push a `main` se despliega solo.
+>
 > **Estado actual:** el proyecto de Supabase `spazio` (ref. `ttnnvcxtahrwjlglnteb`, región São Paulo) ya está creado, con las 5 migraciones aplicadas y `js/config.js` conectado. La contraseña de la base de datos está en `.env.supabase`, que git ignora y no se sube.
 
 ### 1. Supabase
