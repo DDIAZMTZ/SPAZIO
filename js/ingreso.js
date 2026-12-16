@@ -162,9 +162,12 @@ async function vistaLogin(rol, { modo = 'ingresar' } = {}) {
   );
   email.focus();
 
-  const { supabase, configurado } = await import('./lib/supabase.js');
+  // La librería se empieza a cargar ya, pero el envío se captura desde el primer momento
+  const libreria = import('./lib/supabase.js');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (enviar.disabled) return;
+    const { supabase, configurado } = await libreria;
     if (!configurado) return mostrarAviso(aviso, 'error', 'El ingreso no está disponible en este momento.');
     const correo = v.email(email.value);
     if (!v.marcar(email, Boolean(correo))) return mostrarAviso(aviso, 'error', 'Escribe un correo válido.'), email.focus();
