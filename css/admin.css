@@ -2056,3 +2056,315 @@ html:has(dialog[open]) {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ---------- Reservas por día ---------- */
+.tarjeta--filtros {
+  padding-block: 0.9rem;
+}
+.tarjeta--filtros .filtros {
+  margin-bottom: 0;
+}
+.dias-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+.dias-lista {
+  position: sticky;
+  top: 84px;
+  display: grid;
+  gap: 0.4rem;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  padding: 0.5rem;
+  background: var(--blanco);
+  border: 1px solid #f0e4dc;
+  border-radius: var(--radio);
+}
+.dia-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: none;
+  color: var(--vino-profundo);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.dia-item:hover {
+  background: var(--crema);
+}
+.dia-item[aria-pressed="true"] {
+  background: var(--crema);
+  border-color: var(--dorado);
+}
+.dia-item__fecha {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  width: 46px;
+  padding: 0.3rem 0;
+  border-radius: 10px;
+  background: var(--rosa-arena);
+  color: var(--vino);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: lowercase;
+}
+.dia-item__fecha strong {
+  font-size: 1.2rem;
+  font-variant-numeric: lining-nums;
+}
+.dia-item--hoy .dia-item__fecha {
+  background: var(--vino);
+  color: var(--crema);
+}
+.dia-item__txt {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.dia-item__txt strong {
+  font-size: 0.92rem;
+}
+.dia-item__txt span {
+  font-size: 0.78rem;
+  color: var(--marron);
+}
+.dia-item .dia-item__plata {
+  font-weight: 700;
+  color: #1d5c3a;
+  font-variant-numeric: tabular-nums;
+}
+.dia-item--todos {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid #f3e8e1;
+  border-radius: 14px 14px 6px 6px;
+}
+.dia-item__pend {
+  margin-left: auto;
+  min-width: 1.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #fdf1e1;
+  color: #8a5300;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+.dias-detalle {
+  display: grid;
+  gap: 1.2rem;
+  min-width: 0;
+}
+.dia-bloque {
+  background: var(--blanco);
+  border: 1px solid #f0e4dc;
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+.dia-bloque__cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.3rem;
+  background: var(--crema);
+  border-bottom: 1px solid #f0e4dc;
+}
+.dia-bloque__cabeza h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.45rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.dia-bloque__cabeza h3::first-letter {
+  text-transform: uppercase;
+}
+.dia-bloque__rel {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--vino);
+  color: var(--crema);
+  font: 700 0.75rem var(--font-texto);
+}
+.dia-bloque__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+.dia-bloque__chips strong {
+  margin-right: 0.2rem;
+}
+.chip-estado {
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--rosa-arena);
+  color: var(--vino);
+}
+.chip-estado--pending {
+  background: #fdf1e1;
+  color: #8a5300;
+}
+.chip-estado--confirmed {
+  background: #eaf5ee;
+  color: #1d5c3a;
+}
+.chip-estado--in_service {
+  background: #e8f0fb;
+  color: #1f4f8f;
+}
+.chip-estado--cancelled,
+.chip-estado--no_show {
+  background: #fbeaea;
+  color: #8c1d18;
+}
+.dia-bloque__ingreso {
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  line-height: 1.2;
+}
+.dia-bloque__ingreso span {
+  font-size: 0.75rem;
+  color: var(--marron);
+}
+.dia-bloque__ingreso strong {
+  font-family: var(--font-titulo);
+  font-size: 1.5rem;
+  color: #1d5c3a;
+  font-variant-numeric: lining-nums;
+}
+.dia-bloque .tabla-cont {
+  padding: 0 1.3rem 0.6rem;
+}
+.celda-hora {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Módulo de ingresos */
+.ingresos .tarjeta__cabeza {
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.ingresos .tarjeta__cabeza .sub::first-letter {
+  text-transform: uppercase;
+}
+.ingresos__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8rem;
+}
+.ingreso {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radio-sm);
+  background: var(--crema);
+  border: 1px solid #f0e4dc;
+}
+.ingreso p {
+  margin: 0;
+}
+.ingreso__etq {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--marron);
+}
+.ingreso__valor {
+  margin: 0.2rem 0 0.1rem !important;
+  font-family: var(--font-titulo);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--vino-profundo);
+  font-variant-numeric: lining-nums;
+}
+.ingreso__nota {
+  font-size: 0.78rem;
+  color: var(--marron);
+}
+.ingreso--total {
+  background: var(--vino);
+  border-color: var(--vino);
+}
+.ingreso--total .ingreso__etq,
+.ingreso--total .ingreso__nota {
+  color: var(--rosa-arena);
+}
+.ingreso--total .ingreso__valor {
+  color: var(--blanco);
+}
+.ingreso--perdido .ingreso__valor {
+  color: #8c1d18;
+}
+.ingresos .ayuda {
+  margin: 0.8rem 0 0;
+}
+
+@media (max-width: 1100px) {
+  .ingresos__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 960px) {
+  .dias-layout {
+    grid-template-columns: 1fr;
+  }
+  .dias-lista {
+    position: static;
+    display: flex;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+  }
+  .dia-item {
+    flex: none;
+    width: auto;
+    scroll-snap-align: start;
+  }
+  .dia-item__pend {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+  }
+  .dia-bloque .tabla-cont {
+    padding: 0 0.8rem 0.6rem;
+  }
+}
+@media (min-width: 961px) {
+  .dias-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .dia-bloque .tabla td:first-child,
+  .dia-bloque .tabla td:nth-child(2) .sub,
+  .dia-bloque .tabla td.precio,
+  .dia-bloque .tabla td.codigo {
+    white-space: nowrap;
+  }
+  .dia-bloque .tabla td:nth-child(2) strong {
+    white-space: nowrap;
+  }
+}
+.dia-bloque .tabla-cont {
+  overflow-x: auto;
+}
+.dia-bloque .sub .codigo {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}

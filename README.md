@@ -41,7 +41,7 @@ Una cita reagendada vuelve a *pendiente* para que el salón la confirme. Hay un 
 | --- | --- | --- |
 | Resumen | Citas de hoy, reservas por confirmar (confirmar con un clic y avisar por WhatsApp), próximos 7 días e ingresos estimados (estos solo administración) | Todos |
 | Agenda | Día por profesional sobre una línea de tiempo, bloqueos y línea de la hora actual. Crear citas por teléfono | Todos (el profesional ve solo la suya) |
-| Reservas | Por confirmar, próximas e historial. Búsqueda, filtros, confirmar, atendida, no asistió, cancelar, reprogramar y exportar a CSV | Todos |
+| Reservas | Por confirmar, próximas e historial, **agrupadas por día** (lista de días con cuántas reservas hay y su estado). Módulo de **ingresos** previsto, atendido, por atender y perdido, por día o en total (solo administración). Búsqueda, filtros, confirmar, atendida, no asistió, cancelar, reprogramar y exportar a CSV | Todos |
 | Clientes | Lista con número de citas, última visita y próxima cita. WhatsApp, editar, agendar y exportar | Administración y recepción |
 | Horarios y cierres | Horario del salón, festivos, vacaciones y bloqueos de agenda. El profesional ve **Mi horario**: su horario semanal y sus bloqueos | Horario del salón: administración. Bloqueos: recepción. Lo suyo: profesional |
 | Servicios y precios | Crear y editar servicios, precios y duración, y ocultarlos de la web | Administración |
