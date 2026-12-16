@@ -29,6 +29,12 @@ await db.exec(`
   create schema auth;
   create table auth.users (id uuid primary key default gen_random_uuid(), email text unique, raw_user_meta_data jsonb default '{}', last_sign_in_at timestamptz);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  create schema storage;
+  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id), name text, unique (bucket_id, name));
+  alter table storage.objects enable row level security;
+  grant usage on schema storage to anon, authenticated;
+  grant select, insert, update, delete on storage.objects to anon, authenticated;
   grant usage on schema public, auth to anon, authenticated;
   grant execute on function auth.uid() to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
@@ -209,6 +215,40 @@ await as(admin);
 await db.query(`select staff_update_user($1, 'Laura Recepción', 'reception', true)`, [recep]);
 const rep = (await q1(`select staff_report(current_date, current_date + 30) as r`)).r;
 check(rep.total > 0 && rep.profesionales.length >= 2 && rep.profesionales.every((p) => p.capacidad > 0), `reporte: ${rep.total} citas, ${rep.profesionales.length} profesionales con capacidad`);
+
+console.log('\nGalería y promociones');
+await as(admin);
+const salon = (await q1(`select auth_salon() as s`)).s;
+const foto = '00000000-0000-4000-8000-000000000001';
+await db.query(`insert into storage.objects (bucket_id, name) values ('web', $1)`, [`galeria/${foto}.webp`]);
+await db.query(`insert into gallery_photos (salon_id, path, caption, alt, width, height) values ($1, $2, 'Uñas', 'Manicure en tono vino', 1200, 1600)`, [salon, `galeria/${foto}.webp`]);
+await db.query(`insert into gallery_photos (salon_id, path, caption, alt, width, height, active) values ($1, $2, 'Cabello', 'Foto oculta', 800, 800, false)`, [salon, 'galeria/00000000-0000-4000-8000-000000000002.webp']);
+await expectError(`insert into storage.objects (bucket_id, name) values ('web', '../otra/cosa.php')`, [], 'row-level security', 'administración no sube archivos con nombre arbitrario');
+await expectError(`insert into gallery_photos (salon_id, path, caption, alt, width, height) values ($1, 'http://malo.co/x.webp', 'Uñas', 'Ruta externa', 10, 10)`, [salon], 'gallery_photos_path_check', 'la galería no acepta rutas externas');
+await db.query(`insert into promotions (salon_id, title, body, highlight) values ($1, 'Diciembre de brillo', 'Manicure + pedicure', '20%')`, [salon]);
+await db.query(`insert into promotions (salon_id, title, starts_on) values ($1, 'Promo futura', current_date + 10)`, [salon]);
+await db.query(`insert into promotions (salon_id, title, starts_on, ends_on) values ($1, 'Promo vencida', current_date - 10, current_date - 1)`, [salon]);
+await db.query(`insert into promotions (salon_id, title, active) values ($1, 'Promo pausada', false)`, [salon]);
+await expectError(`insert into promotions (salon_id, title, starts_on, ends_on) values ($1, 'Al revés', current_date, current_date - 1)`, [salon], 'promotions_fechas', 'una promoción no termina antes de empezar');
+check((await db.query(`select * from audit_log where entity in ('gallery_photos', 'promotions')`)).rows.length >= 6, 'los cambios de galería y promociones quedan en auditoría');
+await as(null, '9.9.9.9');
+const galPub = (await db.query(`select * from public_gallery('spazio')`)).rows;
+check(galPub.length === 1 && galPub[0].caption === 'Uñas', 'el visitante ve solo las fotos visibles');
+const proPub = (await db.query(`select * from public_promotions('spazio')`)).rows;
+check(proPub.length === 1 && proPub[0].title === 'Diciembre de brillo', 'el visitante ve solo la promoción vigente (no la futura, vencida ni pausada)');
+await expectError(`select * from gallery_photos`, [], 'permission denied', 'el visitante no lee la tabla de la galería');
+await expectError(`select * from promotions`, [], 'permission denied', 'el visitante no lee la tabla de promociones');
+await expectError(`insert into storage.objects (bucket_id, name) values ('web', 'galeria/00000000-0000-4000-8000-000000000003.webp')`, [], 'row-level security', 'el visitante no sube fotos');
+check((await db.query(`select * from storage.objects`)).rows.length === 0, 'el visitante no lista los archivos');
+for (const quien of [recep, proUid]) {
+  await as(quien);
+  check((await db.query(`select * from gallery_photos`)).rows.length === 0 && (await db.query(`select * from promotions`)).rows.length === 0, `${quien === recep ? 'recepción' : 'el profesional'} no ve la galería ni las promociones del panel`);
+  check((await db.query(`update promotions set title = 'Hack'`)).affectedRows === 0, `${quien === recep ? 'recepción' : 'el profesional'} no cambia promociones`);
+  await expectError(`insert into storage.objects (bucket_id, name) values ('web', 'galeria/00000000-0000-4000-8000-000000000004.webp')`, [], 'row-level security', `${quien === recep ? 'recepción' : 'el profesional'} no sube fotos`);
+  check((await db.query(`delete from storage.objects`)).affectedRows === 0, `${quien === recep ? 'recepción' : 'el profesional'} no borra fotos`);
+}
+await as(admin);
+check((await db.query(`delete from storage.objects where name = $1`, [`galeria/${foto}.webp`])).affectedRows === 1, 'administración borra sus fotos');
 
 console.log('\nConfiguración de la base');
 await asAdminDb();

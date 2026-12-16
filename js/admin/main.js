@@ -15,8 +15,10 @@ const SECCIONES = [
   { id: 'ingresos', titulo: 'Ingresos', ico: I.ingresos, roles: ['admin'], carga: () => import('./vistas/ingresos.js') },
   { id: 'clientes', titulo: 'Clientes', ico: I.clientes, roles: ['admin', 'reception'], carga: () => import('./vistas/clientes.js') },
   { id: 'horarios', titulo: 'Horarios y cierres', tituloPro: 'Mi horario', ico: I.horarios, roles: ['admin', 'reception', 'professional'], carga: () => import('./vistas/horarios.js') },
-  // Según la arquitectura: precios, servicios, equipo, usuarios, reportes y auditoría son solo de administración.
+  // Según la arquitectura: precios, servicios, promociones, galería, equipo, usuarios, reportes y auditoría son solo de administración.
   { id: 'servicios', titulo: 'Servicios y precios', ico: I.servicios, roles: ['admin'], carga: () => import('./vistas/servicios.js') },
+  { id: 'promociones', titulo: 'Promociones', ico: I.promociones, roles: ['admin'], carga: () => import('./vistas/promociones.js') },
+  { id: 'galeria', titulo: 'Galería', ico: I.galeria, roles: ['admin'], carga: () => import('./vistas/galeria.js') },
   { id: 'equipo', titulo: 'Equipo', ico: I.equipo, roles: ['admin'], carga: () => import('./vistas/equipo.js') },
   { id: 'usuarios', titulo: 'Usuarios', ico: I.usuarios, roles: ['admin'], carga: () => import('./vistas/usuarios.js') },
   { id: 'reportes', titulo: 'Reportes', ico: I.reportes, roles: ['admin'], carga: () => import('./vistas/reportes.js') },

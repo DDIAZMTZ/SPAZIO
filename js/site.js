@@ -105,6 +105,9 @@ if (location.pathname === '/reservar') {
   }
 }
 
+// Promociones y galería que se administran desde el panel
+if (document.querySelector('[data-promos], [data-galeria]')) import('./contenido.js');
+
 // Año del pie de página
 document.querySelectorAll('[data-year]').forEach((el) => {
   el.textContent = String(new Date().getFullYear());

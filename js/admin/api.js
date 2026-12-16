@@ -144,3 +144,62 @@ export const cambiarClave = (userId, password) => funcionUsuarios({ accion: 'cla
 export const reporte = (desde, hasta) => rpc('staff_report', { p_from: desde, p_to: hasta });
 export const auditoria = (limite = 300) =>
   q(supabase.from('audit_log').select('id, actor_id, action, entity, entity_id, diff, at').order('at', { ascending: false }).limit(limite));
+
+// ---- Contenido de la web: galería y promociones (solo administración) ----
+// Las fotos van al bucket público 'web'; la base de datos guarda solo su ruta.
+export { urlFoto } from '../lib/publico.js';
+
+export async function subirArchivo(carpeta, { blob, ext }) {
+  const ruta = `${carpeta}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage
+    .from('web')
+    .upload(ruta, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false });
+  if (error) {
+    const texto = String(error.message || '');
+    const err = new Error(
+      /exceed|too large|size/i.test(texto) ? 'La foto pesa demasiado.' : /security|unauthorized|403/i.test(texto) ? MENSAJES.no_autorizado : GENERICO
+    );
+    err.codigo = texto;
+    throw err;
+  }
+  return ruta;
+}
+// Si falla, el archivo queda huérfano pero ya no se muestra en ninguna parte.
+export async function borrarArchivo(ruta) {
+  if (!ruta) return;
+  try {
+    await supabase.storage.from('web').remove([ruta]);
+  } catch {
+    /* sin efecto visible */
+  }
+}
+
+export const galeria = () =>
+  q(
+    supabase
+      .from('gallery_photos')
+      .select('id, path, caption, alt, width, height, sort_order, active, created_at')
+      .order('sort_order')
+      .order('created_at', { ascending: false })
+  );
+export const crearFoto = (datos) => q(supabase.from('gallery_photos').insert(datos).select('id').single());
+export const editarFoto = (id, cambios) => q(supabase.from('gallery_photos').update(cambios).eq('id', id));
+export async function borrarFoto(foto) {
+  await q(supabase.from('gallery_photos').delete().eq('id', foto.id));
+  await borrarArchivo(foto.path);
+}
+
+export const promociones = () =>
+  q(
+    supabase
+      .from('promotions')
+      .select('id, title, body, highlight, cta, service_id, image_path, starts_on, ends_on, sort_order, active')
+      .order('sort_order')
+      .order('starts_on', { ascending: false })
+  );
+export const crearPromo = (datos) => q(supabase.from('promotions').insert(datos).select('id').single());
+export const editarPromo = (id, cambios) => q(supabase.from('promotions').update(cambios).eq('id', id));
+export async function borrarPromo(p) {
+  await q(supabase.from('promotions').delete().eq('id', p.id));
+  await borrarArchivo(p.image_path);
+}

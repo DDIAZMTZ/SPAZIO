@@ -46,6 +46,8 @@ Una cita reagendada vuelve a *pendiente* para que el salón la confirme. Hay un 
 | Clientes | Lista con número de citas, última visita y próxima cita. WhatsApp, editar, agendar y exportar | Administración y recepción |
 | Horarios y cierres | Horario del salón, festivos, vacaciones y bloqueos de agenda. El profesional ve **Mi horario**: su horario semanal y sus bloqueos | Horario del salón: administración. Bloqueos: recepción. Lo suyo: profesional |
 | Servicios y precios | Crear y editar servicios, precios y duración, y ocultarlos de la web | Administración |
+| Promociones | Franja de temporada en el inicio de la web: título, texto, sello ("20%", "2x1"), foto, botón (reservar un servicio ya elegido, ver servicios o WhatsApp) y fechas de inicio y fin. Se pausa con un interruptor y se quita sola al terminar | Administración |
+| Galería | Subir fotos de trabajos reales a la sección "Nuestro trabajo" (`/reservar#galeria`): etiqueta, descripción, orden, ocultar y borrar. Las fotos se reducen y se convierten a WebP en el navegador, sin datos EXIF (ubicación GPS, cámara) | Administración |
 | Equipo | Profesionales, servicios que atiende cada uno y su horario semanal | Administración |
 | Usuarios | Crear cuentas del equipo con contraseña, cambiar rol, vincular la ficha del profesional, desactivar y asignar contraseña nueva | Administración |
 | Reportes | Por periodo: citas, atendidas, ingresos, ocupación del equipo, clientes nuevos, cancelaciones, citas por día, por profesional y por servicio | Administración |
@@ -67,6 +69,9 @@ La migración `…06_reservas_sin_cuenta.sql` cambia al modelo de reservas sin c
 recrea `appointments` y deja creado el profesional "Equipo Spazio", que atiende todos los servicios en el horario del salón.
 La migración `…07_clientes_roles_reportes.sql` agrega Mis reservas (consultar, reagendar y cancelar con nombre y celular),
 que el profesional maneje su horario y sus bloqueos, y las funciones de usuarios y reportes de la administración.
+La migración `…08_galeria_promociones.sql` crea `gallery_photos` y `promotions`, las funciones públicas `public_gallery` y
+`public_promotions`, y el bucket público `web` de Storage (máximo 3 MB por archivo, solo WebP o JPEG) con sus permisos: solo la
+administración sube, cambia o borra archivos.
 
 **Edge Function `usuarios-equipo`** (`supabase/functions/usuarios-equipo/index.ts`): crea cuentas del equipo y asigna contraseñas desde la sección
 *Usuarios*. Es la única pieza que usa la clave de servicio, y solo responde a una sesión activa con rol de administración.
@@ -117,6 +122,7 @@ y `max_active_appointments` (reservas activas por celular, por defecto 3).
 
 - **Fotos de servicios** (`portada-peinado`, `servicio-cabello`, `servicio-unas`, `servicio-esmalte`, `servicio-facial`, `servicio-secado`): fotos de referencia de [Pexels](https://www.pexels.com/license/) (uso comercial gratuito, sin atribución obligatoria). No muestran el salón ni a su equipo.
 - **Fotos del salón** (`salon-interior`, `salon-panoramica` y la galería de `/reservar`): salen del documento de arquitectura.
+- **Galería administrable**: las fotos que se suben en *Panel → Galería* aparecen primero en `/reservar#galeria`. Mientras haya menos de 6 visibles, la web completa la galería con las fotos del salón de arriba. Las fotos que suba el salón deben ser propias o tener permiso de quien aparece en ellas.
 
 Para usar fotos propias, reemplaza cada archivo por otro **con el mismo nombre** en WebP (unos 1000 px de ancho para la portada y 800 px para el resto):
 
@@ -127,14 +133,15 @@ magick foto.jpg -resize 1000x -quality 80 img/portada-peinado.webp
 ## Seguridad aplicada
 
 - **RLS en todas las tablas.** El rol se lee de `profiles` y nunca de `user_metadata`. Un registro público nunca obtiene rol de personal.
-- **Los visitantes no leen ni escriben tablas**: solo llaman a `public_catalog`, `public_salon_info`, `public_availability`, `public_book`, `public_my_appointments`, `public_reschedule` y `public_cancel`, que validan todo en el servidor.
+- **Los visitantes no leen ni escriben tablas**: solo llaman a `public_catalog`, `public_salon_info`, `public_availability`, `public_book`, `public_my_appointments`, `public_reschedule`, `public_cancel`, `public_gallery` y `public_promotions`, que validan todo en el servidor.
+- **Fotos de la web** (bucket `web`): cualquiera ve una foto por su dirección, pero nadie lista el bucket; solo la administración sube, cambia o borra archivos, y solo con nombres `galeria/<uuid>.webp` o `promociones/<uuid>.webp`.
 - **Mis reservas**: hace falta el nombre y el celular con los que se reservó; si no coinciden, la respuesta es una lista vacía (no revela si el número existe). Máximo 10 búsquedas fallidas por hora por conexión y 30 por celular.
 - **Anti-abuso en la reserva pública**: máximo 3 reservas activas por celular (sin importar el formato del número) y 6 reservas por hora desde la misma conexión. La IP se guarda solo como hash.
 - **Sin doble reserva**: una restricción `exclude using gist` impide que dos citas activas del mismo profesional se crucen, aunque lleguen al mismo tiempo.
 - **Permisos por rol** en el panel y en la base de datos: la recepción no cambia precios, equipo ni usuarios; el profesional ve solo su agenda, no ve precios y solo edita su propio horario y sus bloqueos. Nadie se puede quitar a sí mismo el acceso de administración.
 - **La clave de servicio no sale del servidor**: solo la usa la Edge Function `usuarios-equipo`, que verifica la sesión y el rol antes de actuar.
-- **Auditoría** (`audit_log`) de reservas, cambios de estado, reprogramaciones, cancelaciones del cliente, usuarios, profesionales, cierres, precios y horarios. Visible en el panel solo para la administración.
-- **Cabeceras en `vercel.json`**: CSP estricta (sin scripts ni estilos en línea), HSTS, `nosniff`, `frame-ancestors 'none'`; `/admin` con `noindex` y sin caché.
+- **Auditoría** (`audit_log`) de reservas, cambios de estado, reprogramaciones, cancelaciones del cliente, usuarios, profesionales, cierres, precios, horarios, galería y promociones. Visible en el panel solo para la administración.
+- **Cabeceras en `vercel.json`**: CSP estricta (sin scripts ni estilos en línea; imágenes solo del propio dominio y del Storage de Supabase), HSTS, `nosniff`, `frame-ancestors 'none'`; `/admin` con `noindex` y sin caché.
 - **`supabase-js` servido desde el propio dominio** (`vendor/supabase.js`, versión 2.120.1), sin CDN externa.
 - **Sin `innerHTML` con datos de usuario**: todo se pinta con `textContent` (`js/lib/dom.js`).
 
@@ -145,7 +152,7 @@ npm install
 npm test
 ```
 
-Aplica las migraciones en un Postgres embebido (PGlite) que emula Supabase y verifica 69 reglas: reserva sin cuenta y sus validaciones, Mis reservas (nombre y celular, reagendar, cancelar, plazo y límite de intentos), permisos del profesional sobre su horario, usuarios y reportes solo para administración,
+Aplica las migraciones en un Postgres embebido (PGlite) que emula Supabase y verifica 88 reglas: reserva sin cuenta y sus validaciones, Mis reservas (nombre y celular, reagendar, cancelar, plazo y límite de intentos), permisos del profesional sobre su horario, usuarios y reportes solo para administración, galería y promociones (el visitante ve solo lo visible y vigente; nadie más que la administración sube o borra fotos),
 límites por celular y por conexión, que los visitantes no lean clientes ni citas, permisos de recepción y administración,
 reprogramación, reparto de una misma hora entre profesionales, la restricción contra citas cruzadas y que toda tabla tenga RLS.
 
