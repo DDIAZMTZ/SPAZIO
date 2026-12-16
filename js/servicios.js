@@ -27,7 +27,7 @@ async function cargar() {
           el('h3', {}, s.name),
           s.description ? el('p', {}, s.description) : null,
           el('div', { class: 'servicio__meta' }, el('span', {}, duracion(s.duration_min)), el('span', { class: 'precio' }, precio(s.price_cop))),
-          el('a', { class: 'btn btn--sm', href: `/reservar?categoria=${encodeURIComponent(cat)}` }, 'Reservar')
+          el('a', { class: 'btn btn--sm', href: `/reservar?servicio=${encodeURIComponent(s.id)}`, "aria-label": `Reservar ${s.name}` }, "Reservar")
         )
       )
     );

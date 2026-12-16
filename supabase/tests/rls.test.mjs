@@ -9,11 +9,18 @@ import { fileURLToPath } from 'node:url';
 const dir = process.argv[2] || fileURLToPath(new URL('../migrations/', import.meta.url));
 const db = new PGlite({ extensions: { btree_gist } });
 
-let ok = 0, fail = 0;
-const check = (cond, msg) => { if (cond) { ok++; console.log('  ✔', msg); } else { fail++; console.log('  ✘', msg); } };
+let ok = 0;
+let fail = 0;
+const check = (cond, msg) => {
+  if (cond) { ok++; console.log('  ✔', msg); } else { fail++; console.log('  ✘', msg); }
+};
 async function expectError(sql, params, contains, msg) {
-  try { await db.query(sql, params); check(false, `${msg} (no falló)`); }
-  catch (e) { check(String(e.message).includes(contains), `${msg} → ${e.message}`); }
+  try {
+    await db.query(sql, params);
+    check(false, `${msg} (no falló)`);
+  } catch (e) {
+    check(String(e.message).includes(contains), `${msg} → ${e.message}`);
+  }
 }
 
 // ---- Emulación mínima de Supabase ----
@@ -28,110 +35,129 @@ await db.exec(`
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
   alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 `);
-
 for (const f of readdirSync(dir).sort()) {
   await db.exec(readFileSync(join(dir, f), 'utf8'));
   console.log('migración aplicada:', f);
 }
 
-// ---- Usuarios ----
-const mk = async (email, meta) => (await db.query(`insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id`, [email, meta])).rows[0].id;
-const ana = await mk('ana@x.co', { full_name: 'Ana Pérez', phone: '+573001112233', whatsapp_opt_in: true, privacy_accepted: true });
-const beto = await mk('beto@x.co', { full_name: 'Beto', phone: 'xx', role: 'admin' });
-const maria = await mk('maria@x.co', { full_name: 'María Uñas' });
-const rec = await mk('rec@x.co', { full_name: 'Recepción' });
-await db.exec(`select configurar_profesional('maria@x.co', array['unas']); select asignar_rol('rec@x.co', 'reception');`);
+const as = async (uid, ip) => {
+  await db.exec(`reset role; set request.jwt.claim.sub = '${uid ?? ''}';
+    set request.headers = '${JSON.stringify(ip ? { 'x-forwarded-for': ip } : {})}';
+    set role ${uid ? 'authenticated' : 'anon'};`);
+};
+const asAdminDb = () => db.exec(`reset role; set request.jwt.claim.sub = ''; set request.headers = '{}';`);
+const mkUser = async (email, name) =>
+  (await db.query(`insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id`, [email, { full_name: name, role: 'admin' }])).rows[0].id;
 
-console.log('\nPerfiles');
-const perfiles = (await db.query(`select full_name, role, phone, whatsapp_opt_in, privacy_accepted_at is not null as priv from profiles order by created_at`)).rows;
-console.log(perfiles);
-check(perfiles.find((p) => p.full_name === 'Beto').role === 'client', 'role en user_metadata se ignora: Beto nace client');
-check(perfiles.find((p) => p.full_name === 'Beto').phone === null, 'teléfono inválido se guarda como null');
-check(perfiles.find((p) => p.full_name === 'María Uñas').role === 'professional', 'configurar_profesional asigna rol');
+// Personal del panel
+const admin = await mkUser('duena@x.co', 'Dueña');
+const recep = await mkUser('recep@x.co', 'Recepción');
+const curioso = await mkUser('curioso@x.co', 'Curioso');
+await db.exec(`select asignar_rol('duena@x.co', 'admin'); select asignar_rol('recep@x.co', 'reception');`);
 
-const as = async (uid) => { await db.exec(`reset role; set request.jwt.claim.sub = '${uid ?? ''}'; set role ${uid ? 'authenticated' : 'anon'};`); };
-const asAdmin = async () => db.exec(`reset role; set request.jwt.claim.sub = '';`);
+const q1 = async (sql, p) => (await db.query(sql, p)).rows[0];
+const lunes = (await q1(`select ((now() at time zone 'America/Bogota')::date + ((8 - extract(isodow from now() at time zone 'America/Bogota')::int) % 7) + 7)::text as d`)).d;
+const domingo = (await q1(`select ($1::date - 1)::text as d`, [lunes])).d;
+const manicure = (await q1(`select id from services where name = 'Manicure tradicional'`)).id;
+const equipo = (await q1(`select id from professionals where full_name = 'Equipo Spazio'`)).id;
 
-// Próximo lunes (hora Bogotá)
-const lunes = (await db.query(`select ((now() at time zone 'America/Bogota')::date + ((8 - extract(isodow from now() at time zone 'America/Bogota')::int) % 7) + 7)::text as d`)).rows[0].d;
-const manicure = (await db.query(`select id from services where name = 'Manicure tradicional'`)).rows[0].id;
-const corte = (await db.query(`select id from services where name = 'Corte y cepillado'`)).rows[0].id;
+console.log('\nConfiguración inicial');
+check((await db.query(`select * from professional_services where professional_id = $1`, [equipo])).rows.length === 10, 'el profesional inicial atiende los 10 servicios');
+check((await db.query(`select * from professional_schedules where professional_id = $1`, [equipo])).rows.length === 6, 'con el horario del salón (6 días)');
+const u = (await q1(`select role from profiles where id = $1`, [curioso])).role;
+check(u === 'client', 'un registro público no obtiene rol de personal (role en metadata ignorado)');
 
-console.log('\nAnónimo');
-await as(null);
-const cat = (await db.query(`select * from public_catalog('spazio')`)).rows;
-check(cat.length === 10, `catálogo público visible sin cuenta (${cat.length} servicios)`);
-await expectError(`select * from profiles`, [], 'permission denied', 'anónimo no lee perfiles');
-await expectError(`select * from get_availability($1, $2, $3)`, [manicure, maria, lunes], 'permission denied', 'anónimo no consulta disponibilidad');
+console.log('\nVisitante sin cuenta');
+await as(null, '1.1.1.1');
+check((await db.query(`select * from public_catalog('spazio')`)).rows.length === 10, 've el catálogo');
+check((await db.query(`select * from public_salon_info('spazio')`)).rows.length === 6, 've los días de atención');
+const libres = (await db.query(`select s from public_availability($1, $2::date) s`, [manicure, lunes])).rows.map((r) => r.s);
+check(libres.length > 0, `ve ${libres.length} horas libres el ${lunes}`);
+check((await db.query(`select s from public_availability($1, $2::date) s`, [manicure, domingo])).rows.length === 0, 'domingo sin horas (cerrado)');
+const datos = ['Ana Pérez', '300 111 2233', 'Calle 5 #10-20, Los Corales'];
+const r1 = await q1(`select * from public_book($1, $2, $3, $4, $5, 'Uñas cortas', true)`, [manicure, libres[0], ...datos]);
+check(r1 && r1.code.length === 6 && r1.status === 'pending', `reserva sin cuenta → código ${r1?.code}, estado ${r1?.status}`);
+check(r1.professional_name === 'Equipo Spazio', 'se asigna un profesional automáticamente');
+const libres2 = (await db.query(`select s from public_availability($1, $2::date) s`, [manicure, lunes])).rows.map((r) => +r.s);
+check(!libres2.includes(+libres[0]), 'la hora reservada desaparece de las libres');
+await expectError(`select * from public_book($1, $2, 'Beto', '3009998877', 'Carrera 1 # 2-3', null, true)`, [manicure, libres[0]], 'horario_ocupado', 'nadie más puede tomar esa hora');
+await expectError(`select * from public_book($1, $2, 'Beto', '3009998877', 'Carrera 1 # 2-3', null, false)`, [manicure, libres[4]], 'privacidad_requerida', 'exige aceptar la política de datos');
+await expectError(`select * from public_book($1, $2, 'B', '3009998877', 'Carrera 1 # 2-3', null, true)`, [manicure, libres[4]], 'nombre_invalido', 'valida el nombre');
+await expectError(`select * from public_book($1, $2, 'Beto', '12', 'Carrera 1 # 2-3', null, true)`, [manicure, libres[4]], 'telefono_invalido', 'valida el teléfono');
+await expectError(`select * from public_book($1, $2, 'Beto', '3009998877', 'x', null, true)`, [manicure, libres[4]], 'direccion_invalida', 'valida la dirección');
+await expectError(`select * from public_book($1, now() + interval '10 minutes', 'Beto', '3009998877', 'Carrera 1 # 2-3', null, true)`, [manicure], 'horario_ocupado', 'no reserva sin la anticipación mínima');
+await expectError(`select * from public_book($1, $2::timestamptz + interval '7 minutes', 'Beto', '3009998877', 'Carrera 1 # 2-3', null, true)`, [manicure, libres[4]], 'horario_ocupado', 'no reserva fuera de la grilla de horarios');
+await expectError(`select * from customers`, [], 'permission denied', 'no lee clientes');
+await expectError(`select * from appointments`, [], 'permission denied', 'no lee citas');
+await expectError(`select * from staff_agenda(now(), now() + interval '1 day')`, [], 'permission denied', 'no usa la API del panel');
+await expectError(`select crear_cita(null, null, null, null, null, 'pending', 'web', null, null, interval '0')`, [], 'permission denied', 'no llama funciones internas');
 
-console.log('\nCliente Ana');
-await as(ana);
-const pros = (await db.query(`select * from list_professionals($1)`, [manicure])).rows;
-check(pros.length === 1 && pros[0].id === maria, 've a María para manicure');
-check((await db.query(`select * from list_professionals($1)`, [corte])).rows.length === 0, 'nadie atiende corte aún');
-const slots = (await db.query(`select * from get_availability($1, $2, $3::date) as s`, [manicure, maria, lunes])).rows;
-check(slots.length > 0, `${slots.length} horas libres el ${lunes}`);
-const primero = slots[0].s;
-console.log('    primera hora:', new Date(primero).toISOString());
-const cita1 = (await db.query(`select book_appointment($1, $2, $3) as id`, [manicure, maria, primero])).rows[0].id;
-check(Boolean(cita1), 'Ana reserva');
-const slots2 = (await db.query(`select * from get_availability($1, $2, $3::date) as s`, [manicure, maria, lunes])).rows;
-check(!slots2.some((r) => +new Date(r.s) === +new Date(primero)), 'la hora reservada ya no aparece libre');
-check(slots2.length < slots.length, 'menos horas libres tras reservar');
-await expectError(`select book_appointment($1, $2, $3)`, [manicure, maria, `${lunes}T06:00:00-05:00`], 'fuera_de_horario', 'no reserva a las 6 a. m.');
-await expectError(`select book_appointment($1, $2, $3)`, [corte, maria, primero], 'profesional_invalido', 'no reserva servicio no asignado');
-await expectError(`select book_appointment($1, $2, now() + interval '5 minutes')`, [manicure, maria], 'fecha_invalida', 'no reserva con menos de 30 min');
-await expectError(`update profiles set role = 'admin' where id = $1`, [ana], 'permission denied', 'no puede volverse admin');
-await expectError(`insert into appointments (salon_id, client_id, professional_id, service_id, starts_at, ends_at, price_cop) values (gen_random_uuid(), $1, $2, $3, now(), now() + interval '1 hour', 0)`, [ana, maria, manicure], 'permission denied', 'no inserta citas directo');
-await db.query(`update profiles set full_name = 'Ana María Pérez' where id = $1`, [ana]);
-check((await db.query(`select full_name from profiles where id = $1`, [ana])).rows[0].full_name === 'Ana María Pérez', 'puede editar su nombre');
-check((await db.query(`select * from audit_log`)).rows.length === 0, 'no ve la auditoría');
-await expectError(`select * from staff_agenda(now(), now() + interval '1 day')`, [], 'no_autorizado', 'no ve la agenda del personal');
-const mias = (await db.query(`select * from my_appointments()`)).rows;
-check(mias.length === 1 && mias[0].can_cancel === true, 've su cita y puede cancelarla');
+console.log('\nLímites contra abuso');
+await as(null, '2.2.2.2');
+await q1(`select * from public_book($1, $2, 'Ana Pérez', '+573001112233', 'Calle 5 #10-20', null, true)`, [manicure, libres[8]]);
+await q1(`select * from public_book($1, $2, 'Ana Pérez', '3001112233', 'Calle 5 #10-20', null, true)`, [manicure, libres[12]]);
+await expectError(`select * from public_book($1, $2, 'Ana Pérez', '57 300 111 2233', 'Calle 5 #10-20', null, true)`, [manicure, libres[16]], 'limite_citas', 'máximo 3 citas activas por teléfono (mismo número en otro formato)');
+await as(null, '3.3.3.3');
+for (let i = 0; i < 6; i++) await q1(`select * from public_book($1, $2, 'Cliente', $3, 'Calle 9 #9-9', null, true)`, [manicure, libres[20 + i * 3], `30020000${10 + i}`]);
+await expectError(`select * from public_book($1, $2, 'Cliente', '3002000099', 'Calle 9 #9-9', null, true)`, [manicure, libres[40]], 'demasiados_intentos', 'máximo 6 reservas por hora desde la misma conexión');
 
-console.log('\nCliente Beto (otro cliente)');
-await as(beto);
-check((await db.query(`select * from appointments`)).rows.length === 0, 'Beto no ve las citas de Ana');
-check((await db.query(`select * from profiles`)).rows.length === 1, 'Beto solo ve su perfil');
-await expectError(`select book_appointment($1, $2, $3)`, [manicure, maria, primero], 'horario_ocupado', 'Beto no puede tomar la misma hora');
-await expectError(`select cancel_appointment($1)`, [cita1], 'no_autorizado', 'Beto no cancela la cita de Ana');
-await expectError(`select set_appointment_status($1, 'completed')`, [cita1], 'no_autorizado', 'Beto no cambia estados');
-
-console.log('\nProfesional María');
-await as(maria);
-const ag = (await db.query(`select * from staff_agenda(now(), now() + interval '20 days')`)).rows;
-check(ag.length === 1 && ag[0].client_name === 'Ana María Pérez' && ag[0].price_cop === null, 've su cita con nombre del cliente y sin ingresos');
-await db.query(`select set_appointment_status($1, 'in_service')`, [cita1]);
-check((await db.query(`select status from appointments where id = $1`, [cita1])).rows[0].status === 'in_service', 'marca en servicio');
+console.log('\nCuenta sin rol de personal');
+await as(curioso);
+check((await db.query(`select * from appointments`)).rows.length === 0, 'no ve citas');
+check((await db.query(`select * from customers`)).rows.length === 0, 'no ve clientes');
+await expectError(`select * from staff_agenda(now(), now() + interval '1 day')`, [], 'no_autorizado', 'no ve la agenda');
+await expectError(`update profiles set role = 'admin' where id = $1`, [curioso], 'permission denied', 'no puede volverse admin');
 
 console.log('\nRecepción');
-await as(rec);
-check((await db.query(`select * from profiles`)).rows.length === 4, 'recepción ve los perfiles del salón');
-check((await db.query(`select * from staff_agenda(now(), now() + interval '20 days')`)).rows.length === 1, 'recepción ve la agenda del salón');
+await as(recep);
+const ag = (await db.query(`select * from staff_agenda(now(), now() + interval '20 days')`)).rows;
+check(ag.length === 9, `ve las ${ag.length} reservas con datos del cliente`);
+const cita = ag.find((a) => a.code === r1.code);
+check(cita.customer_name === 'Ana Pérez' && cita.customer_phone === '+573001112233' && cita.customer_address.startsWith('Calle 5'), 'nombre, teléfono normalizado y dirección');
+await db.query(`select set_appointment_status($1, 'confirmed')`, [cita.id]);
+check((await q1(`select status from appointments where id = $1`, [cita.id])).status === 'confirmed', 'confirma una reserva');
+const nueva = libres2.length ? (await db.query(`select s from staff_availability($1, $2::date) s`, [manicure, lunes])).rows.map((r) => r.s) : [];
+await db.query(`select staff_reschedule($1, $2)`, [cita.id, nueva[nueva.length - 1]]);
+const movida = await q1(`select starts_at, status from appointments where id = $1`, [cita.id]);
+check(+movida.starts_at === +nueva[nueva.length - 1] && movida.status === 'confirmed', 'reprograma conservando el estado');
+const idTel = (await q1(`select staff_create_appointment($1, $2, null, 'Carla Ruiz', '3015556677', null, 'Llamó por teléfono') as id`, [manicure, nueva[0]])).id;
+check((await q1(`select status, source from appointments where id = $1`, [idTel])).source === 'salon', 'crea una cita por teléfono (confirmada, origen salón)');
+check((await db.query(`select * from staff_customers()`)).rows.length === 8, 've la lista de clientes');
 const upd = await db.query(`update services set price_cop = 1`);
-check(upd.affectedRows === 0, `recepción no cambia precios (filas afectadas: ${upd.affectedRows})`);
-await db.query(`select set_appointment_status($1, 'confirmed')`, [cita1]);
+check(upd.affectedRows === 0, 'no cambia precios');
+const updPro = await db.query(`update professionals set full_name = 'Hack'`);
+check(updPro.affectedRows === 0, 'no edita profesionales');
+await db.query(`insert into time_off (salon_id, during, reason) select salon_id, tstzrange($1::timestamptz, $1::timestamptz + interval '1 hour'), 'Reunión' from professionals limit 1`, [nueva[2]]);
+check(true, 'crea un bloqueo de agenda');
+await expectError(`insert into appointments (salon_id, customer_id, professional_id, service_id, starts_at, ends_at, price_cop) select salon_id, customer_id, professional_id, service_id, starts_at, ends_at, 0 from appointments limit 1`, [], 'permission denied', 'no inserta citas directo');
 
-console.log('\nCancelación y concurrencia');
-await as(ana);
-await db.query(`select cancel_appointment($1)`, [cita1]);
-check((await db.query(`select status from appointments where id = $1`, [cita1])).rows[0].status === 'cancelled', 'Ana cancela');
-await as(beto);
-check(Boolean((await db.query(`select book_appointment($1, $2, $3) as id`, [manicure, maria, primero])).rows[0].id), 'la hora liberada se puede volver a reservar');
-// Límite de 5 citas activas
-const libres = (await db.query(`select * from get_availability($1, $2, ($3::date + 1)) as s`, [manicure, maria, lunes])).rows;
-for (let i = 0; i < 4; i++) await db.query(`select book_appointment($1, $2, $3)`, [manicure, maria, libres[i * 4].s]);
-await expectError(`select book_appointment($1, $2, $3)`, [manicure, maria, libres[20].s], 'limite_citas', 'límite de 5 citas activas por cliente');
+console.log('\nAdministrador');
+await as(admin);
+await db.query(`update services set price_cop = 45000 where id = $1`, [manicure]);
+check((await q1(`select price_cop from services where id = $1`, [manicure])).price_cop === 45000, 'cambia precios');
+const sofia = (await q1(`insert into professionals (salon_id, full_name) select salon_id, 'Sofía' from professionals limit 1 returning id`)).id;
+await db.query(`insert into professional_services values ($1, $2)`, [sofia, manicure]);
+await db.query(`insert into professional_schedules (professional_id, weekday, starts, ends) values ($1, 1, '08:00', '12:00')`, [sofia]);
+check(true, 'crea profesional, le asigna servicio y horario');
+await db.query(`update salon_hours set closes = '18:00' where weekday = 6`);
+check((await q1(`select closes from salon_hours where weekday = 6`)).closes === '18:00:00', 'edita el horario del salón');
+check((await db.query(`select * from audit_log`)).rows.length > 0, 've la auditoría');
 
-console.log('\nConfiguración');
-await asAdmin();
+console.log('\nConcurrencia: dos reservas a la misma hora con dos profesionales');
+await as(null, '4.4.4.4');
+const hora = (await db.query(`select s from public_availability($1, $2::date, $3) s`, [manicure, lunes, sofia])).rows[0].s;
+const a = await q1(`select * from public_book($1, $2, 'Uno', '3101111111', 'Calle 1 # 1-1', null, true)`, [manicure, hora]);
+const b = await q1(`select * from public_book($1, $2, 'Dos', '3102222222', 'Calle 2 # 2-2', null, true)`, [manicure, hora]);
+check(a.professional_name !== b.professional_name, `misma hora repartida: ${a.professional_name} y ${b.professional_name}`);
+await expectError(`select * from public_book($1, $2, 'Tres', '3103333333', 'Calle 3 # 3-3', null, true)`, [manicure, hora], 'horario_ocupado', 'tercera reserva a esa hora: sin cupo');
+
+console.log('\nConfiguración de la base');
+await asAdminDb();
 check((await db.query(`select tablename from pg_tables where schemaname = 'public' and not rowsecurity`)).rows.length === 0, 'toda tabla de public tiene RLS');
-const audit = (await db.query(`select action, entity from audit_log order by id`)).rows;
-check(audit.some((a) => a.action === 'book') && audit.some((a) => a.action === 'cancel') && audit.some((a) => a.entity === 'profiles'), `auditoría registra reservas, cancelaciones y cambios de rol (${audit.length} filas)`);
-// Exclusión directa, aunque el código falle
-await expectError(`insert into appointments (salon_id, client_id, professional_id, service_id, starts_at, ends_at, price_cop)
-  select salon_id, client_id, professional_id, service_id, starts_at + interval '10 minutes', ends_at, 0 from appointments where status = 'confirmed' limit 1`, [], 'appointments_no_overlap', 'la restricción de exclusión bloquea citas cruzadas');
+await expectError(
+  `insert into appointments (salon_id, customer_id, professional_id, service_id, starts_at, ends_at, price_cop)
+   select salon_id, customer_id, professional_id, service_id, starts_at + interval '10 minutes', ends_at + interval '10 minutes', 0
+   from appointments where status = 'pending' limit 1`, [], 'appointments_no_overlap', 'la restricción de exclusión bloquea citas cruzadas aunque el código falle');
 
 console.log(`\n${ok} correctas, ${fail} fallidas`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

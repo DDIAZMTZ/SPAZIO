@@ -43,3 +43,30 @@ export const ESTADOS = {
   cancelled: 'Cancelada',
   no_show: 'No asistió',
 };
+
+// Hora del día (0–23) en Bogotá, para agrupar horarios en mañana / tarde / noche.
+const fH23 = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hourCycle: 'h23' });
+export const horaNum = (iso) => Number(fH23.format(new Date(iso)));
+
+// Día de la semana (0 = domingo) de una fecha 'YYYY-MM-DD'
+export const diaSemana = (ymd) => aUtc(ymd).getUTCDay();
+
+// Fecha 'YYYY-MM-DD' en Bogotá de un instante
+export const ymdDe = (iso) => fYmd.format(new Date(iso));
+
+// Mes y año, p. ej. "diciembre de 2026"
+const fMesAnio = new Intl.DateTimeFormat('es-CO', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+export const mesAnio = (ymd) => fMesAnio.format(aUtc(ymd));
+
+// Celular para mostrar: +573001234567 → 300 123 4567
+export function telVisible(tel) {
+  const d = String(tel || '').replace(/\D/g, '');
+  const n = d.length === 12 && d.startsWith('57') ? d.slice(2) : d;
+  return n.length === 10 ? `${n.slice(0, 3)} ${n.slice(3, 6)} ${n.slice(6)}` : String(tel || '');
+}
+
+// Número para wa.me (solo dígitos, con indicativo de Colombia si falta)
+export function telWa(tel) {
+  const d = String(tel || '').replace(/\D/g, '');
+  return d.length === 10 && d.startsWith('3') ? `57${d}` : d;
+}

@@ -17,7 +17,6 @@
     <link rel="stylesheet" href="/css/components.css" />
     <script src="/js/config.js"></script>
     <script type="module" src="/js/site.js"></script>
-    <script type="module" src="/js/reservar.js"></script>
   </head>
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -33,10 +32,8 @@
           <a href="/servicios">Servicios</a>
           <a href="/reservar#galeria">Nuestro trabajo</a>
           <a href="/nosotros">Contacto</a>
-          <a class="solo-movil" href="/reservar#acceso">Ingresar</a>
         </nav>
         <div class="header__acciones">
-          <a class="ingresar" href="/reservar#acceso">Ingresar</a>
           <a class="btn btn--sm" href="/reservar">Reservar</a>
           <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Abrir menú">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -52,8 +49,8 @@
         <div class="contenedor">
           <p class="eyebrow">Reservar</p>
           <h1 id="titulo">Agenda tu cita en Spazio</h1>
-          <p class="lead">Mira nuestro trabajo, ingresa a tu cuenta y elige el día y la hora que mejor te queden.</p>
-          <p class="mt-lg"><a class="btn btn--lg btn--reservar" href="#acceso">Reservar</a></p>
+          <p class="lead">Elige tu servicio, el día y la hora que mejor te queden. Sin crear cuenta.</p>
+          <p class="mt-lg"><a class="btn btn--lg btn--reservar" href="/reservar">Reservar</a></p>
         </div>
       </section>
 
@@ -103,7 +100,7 @@
           <div class="seccion__titulo revelar">
             <p class="eyebrow">Cómo reservar</p>
             <h2 id="pasos-titulo">Reserva en 4 pasos</h2>
-            <p>Sin llamadas ni mensajes de ida y vuelta: eliges, agendas y te llega la confirmación.</p>
+            <p>Sin crear cuenta y sin llamadas: eliges, agendas y recibes tu código de reserva al instante.</p>
           </div>
           <ol class="pasos revelar">
             <li class="paso">
@@ -120,7 +117,7 @@
                 <img src="/img/cabello-secado.webp" alt="" width="516" height="580" loading="lazy" />
               </div>
               <h3>Selecciona</h3>
-              <p>Elige a tu profesional de confianza.</p>
+              <p>Elige el día y la hora que mejor te queden.</p>
             </li>
             <li class="paso">
               <div class="paso__foto">
@@ -128,7 +125,7 @@
                 <img src="/img/salon-panoramica.webp" alt="" width="640" height="395" loading="lazy" />
               </div>
               <h3>Agenda</h3>
-              <p>Mira los días y horas libres y reserva.</p>
+              <p>Escribe tu nombre, celular y dirección.</p>
             </li>
             <li class="paso">
               <div class="paso__foto">
@@ -136,110 +133,47 @@
                 <img src="/img/unas-manicure.webp" alt="" width="336" height="286" loading="lazy" />
               </div>
               <h3>Confirma</h3>
-              <p>Recibe tu cita y recordatorio por WhatsApp.</p>
+              <p>Recibe tu código y nosotros te confirmamos la cita.</p>
             </li>
           </ol>
         </div>
       </section>
 
-      <!-- Acceso -->
-      <section class="seccion acceso" id="acceso" aria-labelledby="acceso-titulo">
+      <!-- Reserva en línea -->
+      <section class="seccion acceso" id="agendar" aria-labelledby="agendar-titulo">
         <span class="hoja hoja--1" aria-hidden="true"></span>
         <span class="hoja hoja--3" aria-hidden="true"></span>
         <div class="contenedor acceso__grid">
           <div>
-            <p class="eyebrow">Tu cuenta</p>
-            <h2 id="acceso-titulo">Ingresa o crea tu cuenta para agendar</h2>
-            <p>Con tu cuenta eliges servicio, profesional, día y hora, y puedes ver o cancelar tus citas cuando quieras.</p>
+            <p class="eyebrow">Reserva en línea</p>
+            <h2 id="agendar-titulo">Agenda en menos de un minuto, sin crear cuenta</h2>
+            <p>Elige el servicio, el día y la hora. Luego escribe tu nombre, celular y dirección, y listo: te damos un código de reserva al instante.</p>
+            <ul class="beneficios">
+              <li>Solo ves horarios realmente libres.</li>
+              <li>No necesitas usuario ni contraseña.</li>
+              <li>Pagas en el salón al terminar tu servicio.</li>
+            </ul>
           </div>
 
-          <div class="panel" id="panel-acceso">
-            <!-- Fase 1: mientras el sistema no esté activo -->
-            <div data-estado="offline">
-              <h3>Agenda por WhatsApp</h3>
-              <p>Muy pronto podrás reservar en línea. Mientras tanto, escríbenos y te asignamos tu cita.</p>
-              <a class="btn btn--whatsapp" data-wa="Hola Spazio, quiero agendar una cita." href="#">Agendar por WhatsApp</a>
-              <a class="btn btn--texto" data-ig href="#">O escríbenos por Instagram</a>
+          <div class="panel panel--agendar">
+            <h3>¿Qué te quieres hacer?</h3>
+            <p>Elige una categoría o mira todos los servicios.</p>
+            <div class="atajos">
+              <a class="atajo" href="/reservar?categoria=cabello">
+                <img src="/img/cabello-lavado-circulo.webp" alt="" width="96" height="96" loading="lazy" />
+                <span>Cabello</span>
+              </a>
+              <a class="atajo" href="/reservar?categoria=unas">
+                <img src="/img/unas-manicure.webp" alt="" width="96" height="96" loading="lazy" />
+                <span>Uñas</span>
+              </a>
+              <a class="atajo" href="/reservar?categoria=belleza">
+                <img src="/img/belleza-facial.webp" alt="" width="96" height="96" loading="lazy" />
+                <span>Belleza</span>
+              </a>
             </div>
-
-            <!-- Con sesión iniciada -->
-            <div data-estado="sesion" hidden>
-              <h3>Hola, <span data-nombre>de nuevo</span></h3>
-              <p>Tu sesión está activa.</p>
-              <a class="btn" data-ir-cuenta href="/app/cliente">Ir a mi cuenta</a>
-              <button class="btn btn--texto" type="button" data-salir>Cerrar sesión</button>
-            </div>
-
-            <!-- Formularios -->
-            <div data-estado="formularios" hidden>
-              <div class="tabs" role="tablist" aria-label="Acceso">
-                <button type="button" role="tab" id="tab-ingresar" aria-controls="form-ingresar" aria-selected="true">Ingresar</button>
-                <button type="button" role="tab" id="tab-registro" aria-controls="form-registro" aria-selected="false">Crear cuenta</button>
-              </div>
-
-              <div class="aviso" role="status" aria-live="polite" data-aviso hidden></div>
-
-              <form class="form" id="form-ingresar" role="tabpanel" aria-labelledby="tab-ingresar" novalidate>
-                <div class="campo">
-                  <label for="in-email">Correo electrónico</label>
-                  <input id="in-email" name="email" type="email" autocomplete="email" required maxlength="160" />
-                </div>
-                <div class="campo">
-                  <label for="in-pass">Contraseña</label>
-                  <input id="in-pass" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72" />
-                </div>
-                <button class="btn" type="submit">Ingresar</button>
-                <button class="btn btn--texto" type="button" data-ir="recuperar">¿Olvidaste tu contraseña?</button>
-              </form>
-
-              <form class="form" id="form-registro" role="tabpanel" aria-labelledby="tab-registro" novalidate hidden>
-                <div class="campo">
-                  <label for="re-nombre">Nombre completo</label>
-                  <input id="re-nombre" name="full_name" type="text" autocomplete="name" required minlength="2" maxlength="120" />
-                </div>
-                <div class="campo">
-                  <label for="re-tel">Celular</label>
-                  <input id="re-tel" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="3001234567" maxlength="16" />
-                </div>
-                <div class="campo">
-                  <label for="re-email">Correo electrónico</label>
-                  <input id="re-email" name="email" type="email" autocomplete="email" required maxlength="160" />
-                </div>
-                <div class="campo">
-                  <label for="re-pass">Contraseña</label>
-                  <input id="re-pass" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" />
-                  <span class="ayuda">Mínimo 8 caracteres.</span>
-                </div>
-                <label class="check">
-                  <input type="checkbox" name="privacy" required />
-                  <span>Acepto la <a href="/privacidad" target="_blank" rel="noopener">política de tratamiento de datos</a> (Ley 1581 de 2012).</span>
-                </label>
-                <label class="check">
-                  <input type="checkbox" name="whatsapp_opt_in" />
-                  <span>Autorizo recibir confirmaciones y recordatorios de mis citas por WhatsApp.</span>
-                </label>
-                <button class="btn" type="submit">Crear cuenta</button>
-              </form>
-
-              <form class="form" id="form-recuperar" novalidate hidden>
-                <p>Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.</p>
-                <div class="campo">
-                  <label for="rc-email">Correo electrónico</label>
-                  <input id="rc-email" name="email" type="email" autocomplete="email" required maxlength="160" />
-                </div>
-                <button class="btn" type="submit">Enviar enlace</button>
-                <button class="btn btn--texto" type="button" data-ir="ingresar">Volver a ingresar</button>
-              </form>
-
-              <form class="form" id="form-nueva-clave" novalidate hidden>
-                <p>Escribe tu nueva contraseña.</p>
-                <div class="campo">
-                  <label for="nc-pass">Nueva contraseña</label>
-                  <input id="nc-pass" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" />
-                </div>
-                <button class="btn" type="submit">Guardar contraseña</button>
-              </form>
-            </div>
+            <a class="btn btn--lg btn--reservar" href="/reservar">Agendar ahora</a>
+            <a class="btn btn--texto" data-wa="Hola Spazio, quiero agendar una cita." href="#">Prefiero agendar por WhatsApp</a>
           </div>
         </div>
       </section>
@@ -254,15 +188,15 @@
           <div class="faq revelar">
             <details>
               <summary>¿Necesito crear una cuenta para reservar?</summary>
-              <p>Sí. Con tu cuenta te mostramos solo los horarios realmente libres, guardas tu historial y puedes cancelar sin llamar.</p>
+              <p>No. Solo eliges servicio, día y hora, y escribes tu nombre, celular y dirección. Al final te damos un código de reserva.</p>
             </details>
             <details>
               <summary>¿Puedo cancelar o cambiar mi cita?</summary>
-              <p>Sí, desde "Mis citas", con al menos 4 horas de anticipación. Si necesitas un cambio de último momento, escríbenos por WhatsApp.</p>
+              <p>Sí. Escríbenos por WhatsApp con tu código de reserva, idealmente con 4 horas de anticipación, y la cambiamos o cancelamos por ti.</p>
             </details>
             <details>
               <summary>¿Cómo sé que mi cita quedó confirmada?</summary>
-              <p>La verás confirmada al instante en tu cuenta. Si autorizas WhatsApp, también te llega la confirmación y un recordatorio.</p>
+              <p>Tu horario queda apartado en el momento en que reservas. Nuestro equipo revisa la reserva y te escribe al celular que nos diste para confirmarla.</p>
             </details>
             <details>
               <summary>¿Cómo pago mi servicio?</summary>
@@ -302,6 +236,7 @@
               <li><a href="/reservar#galeria">Nuestro trabajo</a></li>
               <li><a href="/nosotros">Contacto</a></li>
               <li><a href="/privacidad">Política de datos</a></li>
+              <li><a href="/admin">Acceso del personal</a></li>
             </ul>
           </div>
           <div>

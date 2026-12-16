@@ -988,6 +988,71 @@
   color: var(--blanco);
 }
 
+/* ---------- Reserva en línea (/reservar) ---------- */
+.beneficios {
+  list-style: none;
+  padding: 0;
+  margin: 1.6rem 0 0;
+  display: grid;
+  gap: 0.75rem;
+  color: var(--rosa-arena);
+}
+.beneficios li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+.beneficios li::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dorado);
+  transform: translateY(-2px);
+}
+.panel--agendar {
+  display: grid;
+  gap: 0.6rem;
+  text-align: center;
+}
+.panel--agendar h3 {
+  margin: 0;
+}
+.panel--agendar p {
+  margin: 0 0 0.6rem;
+}
+.atajos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+.atajo {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 0.4rem;
+  border: 1.5px solid var(--rosa-arena);
+  border-radius: var(--radio);
+  color: var(--vino-profundo);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+.atajo:hover {
+  border-color: var(--dorado);
+  background: var(--crema);
+  transform: translateY(-2px);
+}
+.atajo img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 /* ---------- Formularios ---------- */
 .form {
   display: grid;

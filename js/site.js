@@ -65,6 +65,33 @@ document.querySelectorAll('[data-maps]').forEach((a) => {
   a.rel = 'noopener';
 });
 
+// Reservar: todo enlace a /reservar (sin #ancla) abre la ventana flotante de agenda.
+// Sin JavaScript, el enlace sigue llevando a la página /reservar.
+const abrirAgenda = async (opciones) => {
+  const { abrirAgendar } = await import('./agendar.js');
+  abrirAgendar(opciones);
+};
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[href]');
+  if (!a) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || url.pathname !== '/reservar' || url.hash) return;
+  e.preventDefault();
+  nav?.classList.remove('is-open');
+  abrirAgenda({
+    categoria: url.searchParams.get('categoria') || undefined,
+    servicio: url.searchParams.get('servicio') || undefined,
+  });
+});
+// Si se llega a /reservar?categoria=… o ?agendar, se abre de una vez.
+if (location.pathname === '/reservar') {
+  const q = new URLSearchParams(location.search);
+  if (q.has('categoria') || q.has('servicio') || q.has('agendar')) {
+    abrirAgenda({ categoria: q.get('categoria') || undefined, servicio: q.get('servicio') || undefined });
+  }
+}
+
 // Año del pie de página
 document.querySelectorAll('[data-year]').forEach((el) => {
   el.textContent = String(new Date().getFullYear());
