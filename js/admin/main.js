@@ -12,6 +12,7 @@ const SECCIONES = [
   { id: 'resumen', titulo: 'Resumen', ico: I.resumen, roles: ['admin', 'reception', 'professional'], carga: () => import('./vistas/resumen.js') },
   { id: 'agenda', titulo: 'Agenda', ico: I.agenda, roles: ['admin', 'reception', 'professional'], carga: () => import('./vistas/agenda.js') },
   { id: 'reservas', titulo: 'Reservas', ico: I.reservas, roles: ['admin', 'reception', 'professional'], carga: () => import('./vistas/reservas.js') },
+  { id: 'ingresos', titulo: 'Ingresos', ico: I.ingresos, roles: ['admin'], carga: () => import('./vistas/ingresos.js') },
   { id: 'clientes', titulo: 'Clientes', ico: I.clientes, roles: ['admin', 'reception'], carga: () => import('./vistas/clientes.js') },
   { id: 'horarios', titulo: 'Horarios y cierres', tituloPro: 'Mi horario', ico: I.horarios, roles: ['admin', 'reception', 'professional'], carga: () => import('./vistas/horarios.js') },
   // Según la arquitectura: precios, servicios, equipo, usuarios, reportes y auditoría son solo de administración.

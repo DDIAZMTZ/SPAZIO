@@ -1,5 +1,5 @@
-// Reservas: por confirmar, próximas e historial, agrupadas por día, con ingresos (solo administración),
-// búsqueda y exportación.
+// Reservas: por confirmar, próximas e historial, agrupadas por día (días en horizontal), con búsqueda y exportación.
+// Los ingresos están en su propia sección (vistas/ingresos.js).
 import * as api from '../api.js';
 import { el, vaciar, icono, I, badge, boton, vacio, enlaceWaCliente, trabajando, toast } from '../ui.js';
 import { abrirCita, cambiar, mensajeWa, nuevaCita } from '../cita.js';
@@ -94,59 +94,14 @@ export async function render(raiz, ctx, { accion, silencioso } = {}) {
   const resumen = el('p', { class: 'tabla-resumen', 'aria-live': 'polite' });
   const listaDias = el('nav', { class: 'dias-lista', 'aria-label': 'Días con reservas' });
   const detalle = el('div', { class: 'dias-detalle' });
-  const verIngresos = ctx.rol === 'admin'; // según la arquitectura, los ingresos son solo de administración
-  const modIngresos = el('section', { class: 'tarjeta ingresos', 'aria-labelledby': 'ing-titulo', hidden: !verIngresos });
 
-  const fNum = new Intl.NumberFormat('es-CO');
-  const pesos = (n) => `$ ${fNum.format(n)}`;
   const etiquetaDia = (ymd) => (ymd === hoy ? 'Hoy' : ymd === sumarDias(hoy, 1) ? 'Mañana' : ymd === sumarDias(hoy, -1) ? 'Ayer' : null);
   const PLURAL = { pending: ['por confirmar', 'por confirmar'], confirmed: ['confirmada', 'confirmadas'], in_service: ['en servicio', 'en servicio'], completed: ['atendida', 'atendidas'], cancelled: ['cancelada', 'canceladas'], no_show: ['no asistió', 'no asistieron'] };
-
-  // Ingresos de un grupo de citas, con el precio guardado al reservar
-  function ingresos(citas) {
-    const r = { atendido: 0, porAtender: 0, perdido: 0, sinPrecio: 0, nAtendidas: 0, nPorAtender: 0, nPerdidas: 0 };
-    for (const c of citas) {
-      const v = Number(c.price_cop) || 0;
-      if (!v && !['cancelled', 'no_show'].includes(c.status)) r.sinPrecio++;
-      if (c.status === 'completed') (r.atendido += v), r.nAtendidas++;
-      else if (['pending', 'confirmed', 'in_service'].includes(c.status)) (r.porAtender += v), r.nPorAtender++;
-      else (r.perdido += v), r.nPerdidas++;
-    }
-    r.previsto = r.atendido + r.porAtender;
-    return r;
-  }
 
   function conteos(citas) {
     const n = {};
     for (const c of citas) n[c.status] = (n[c.status] || 0) + 1;
     return n;
-  }
-
-  function pintarIngresos(citas, ymd) {
-    if (!verIngresos) return;
-    const r = ingresos(citas);
-    const dato = (etq, valor, nota, clase = '') =>
-      el('div', { class: `ingreso ${clase}` }, el('p', { class: 'ingreso__etq' }, etq), el('p', { class: 'ingreso__valor' }, valor), el('p', { class: 'ingreso__nota' }, nota));
-    const cita = (n) => `${n} ${n === 1 ? 'cita' : 'citas'}`;
-    vaciar(modIngresos).append(
-      ...[el(
-        'header',
-        { class: 'tarjeta__cabeza' },
-        el('h2', { id: 'ing-titulo' }, 'Ingresos'),
-        el('p', { class: 'sub' }, ymd ? `${etiquetaDia(ymd) ? `${etiquetaDia(ymd)}, ` : ''}${fechaLarga(ymd)}` : `${PESTANAS.find(([id]) => id === estado.pestana)[1]} · todos los días`)
-      ),
-      el(
-        'div',
-        { class: 'ingresos__grid' },
-        dato('Previsto', pesos(r.previsto), `${cita(r.nAtendidas + r.nPorAtender)} ${r.nAtendidas + r.nPorAtender === 1 ? 'activa o atendida' : 'activas o atendidas'}`, 'ingreso--total'),
-        dato('Atendido', pesos(r.atendido), cita(r.nAtendidas)),
-        dato('Por atender', pesos(r.porAtender), cita(r.nPorAtender)),
-        dato('Perdido', pesos(r.perdido), `${cita(r.nPerdidas)} ${r.nPerdidas === 1 ? 'cancelada o sin asistir' : 'canceladas o sin asistir'}`, r.perdido ? 'ingreso--perdido' : '')
-      ),
-      r.sinPrecio
-        ? el('p', { class: 'ayuda' }, `${cita(r.sinPrecio)} con «Valor en el salón» no ${r.sinPrecio === 1 ? 'suma' : 'suman'}: ponle precio al servicio en Servicios y precios para verlo aquí.`)
-        : null,
-    ].filter(Boolean));
   }
 
   function filaCita(c) {
@@ -182,13 +137,12 @@ export async function render(raiz, ctx, { accion, silencioso } = {}) {
     );
   }
 
-  // Bloque de un día: encabezado con el conteo por estado (y su ingreso) y la tabla de sus citas
+  // Bloque de un día: encabezado con el conteo por estado y la tabla de sus citas
   function bloqueDia(ymd, citas) {
     const n = conteos(citas);
     const chips = Object.keys(ESTADOS)
       .filter((k) => n[k])
       .map((k) => el('span', { class: `chip-estado chip-estado--${k}` }, `${n[k]} ${PLURAL[k][n[k] === 1 ? 0 : 1]}`));
-    const r = verIngresos ? ingresos(citas) : null;
     return el(
       'section',
       { class: 'dia-bloque', 'aria-label': fechaLarga(ymd) },
@@ -200,8 +154,7 @@ export async function render(raiz, ctx, { accion, silencioso } = {}) {
           {},
           el('h3', {}, etiquetaDia(ymd) ? el('span', { class: 'dia-bloque__rel' }, etiquetaDia(ymd)) : null, fechaLarga(ymd)),
           el('p', { class: 'dia-bloque__chips' }, el('strong', {}, `${citas.length} ${citas.length === 1 ? 'reserva' : 'reservas'}`), chips)
-        ),
-        r ? el('p', { class: 'dia-bloque__ingreso' }, el('span', {}, 'Previsto'), el('strong', {}, pesos(r.previsto))) : null
+        )
       ),
       el(
         'div',
@@ -236,7 +189,6 @@ export async function render(raiz, ctx, { accion, silencioso } = {}) {
     const elegidas = estado.dia ? dias.get(estado.dia) : vis;
     raiz.__filtradas = elegidas;
     resumen.textContent = `${vis.length} ${vis.length === 1 ? 'reserva' : 'reservas'} en ${dias.size} ${dias.size === 1 ? 'día' : 'días'}`;
-    pintarIngresos(elegidas, estado.dia);
 
     // Lista de días
     const elegir = (ymd) => {
@@ -263,7 +215,6 @@ export async function render(raiz, ctx, { accion, silencioso } = {}) {
             { class: 'dia-item__txt' },
             el('strong', {}, etiquetaDia(ymd) || fechaLarga(ymd).split(',')[0].replace(/^./, (x) => x.toUpperCase())),
             el('span', {}, `${citas.length} ${citas.length === 1 ? 'reserva' : 'reservas'}${activas !== citas.length ? ` · ${activas} activas` : ''}`),
-            verIngresos ? el('span', { class: 'dia-item__plata' }, pesos(ingresos(citas).previsto)) : null
           ),
           pend ? el('span', { class: 'dia-item__pend', title: `${pend} por confirmar` }, String(pend)) : null
         );
@@ -298,8 +249,8 @@ export async function render(raiz, ctx, { accion, silencioso } = {}) {
   vaciar(raiz).append(
     tabs,
     el('section', { class: 'tarjeta tarjeta--filtros' }, el('div', { class: 'filtros' }, el('div', { class: 'buscar' }, icono(I.buscar), buscar), filtro, resumen)),
-    modIngresos,
-    el('div', { class: 'dias-layout' }, listaDias, detalle)
+    el('section', { class: 'tarjeta dias-tarjeta' }, el('h2', { class: 'dias-tarjeta__titulo' }, 'Días'), listaDias),
+    detalle
   );
   pintar();
 }

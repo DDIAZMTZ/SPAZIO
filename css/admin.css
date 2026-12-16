@@ -2368,3 +2368,66 @@ html:has(dialog[open]) {
   font-weight: 700;
   letter-spacing: 0.05em;
 }
+
+/* Días en horizontal (Reservas e Ingresos) */
+.dias-tarjeta__titulo {
+  margin: 0 0 0.8rem;
+  font-size: 1.45rem;
+}
+.dias-tarjeta .dias-lista {
+  position: static;
+  display: flex;
+  gap: 0.7rem;
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2rem 0.1rem 0.5rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  scroll-snap-type: x proximity;
+}
+.dias-tarjeta .dia-item {
+  flex: none;
+  width: auto;
+  min-width: 190px;
+  padding: 0.85rem 2.2rem 0.85rem 0.85rem;
+  border: 1px solid #f0e4dc;
+  border-radius: var(--radio-sm);
+  background: var(--crema);
+  scroll-snap-align: start;
+}
+.dias-tarjeta .dia-item:hover {
+  border-color: var(--dorado);
+}
+.dias-tarjeta .dia-item[aria-pressed="true"] {
+  background: var(--vino);
+  border-color: var(--vino);
+  color: var(--blanco);
+}
+.dias-tarjeta .dia-item[aria-pressed="true"] .dia-item__txt span {
+  color: var(--rosa-arena);
+}
+.dias-tarjeta .dia-item[aria-pressed="true"] .dia-item__fecha {
+  background: var(--crema);
+  color: var(--vino);
+}
+.dias-tarjeta .dia-item--todos {
+  min-width: 150px;
+  border-radius: var(--radio-sm);
+  border-bottom: 1px solid #f0e4dc;
+}
+.dias-tarjeta .dia-item__pend {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  margin: 0;
+}
+.reporte > *,
+.contenido > * {
+  min-width: 0;
+}
+.dias-tarjeta {
+  min-width: 0;
+  max-width: 100%;
+}
