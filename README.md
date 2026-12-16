@@ -26,10 +26,12 @@ Mientras `js/config.js` no tenga los datos de Supabase, el sitio funciona solo c
 
 ## Puesta en marcha
 
+> **Estado actual:** el proyecto de Supabase `spazio` (ref. `ttnnvcxtahrwjlglnteb`, región São Paulo) ya está creado, con las 5 migraciones aplicadas y `js/config.js` conectado. La contraseña de la base de datos está en `.env.supabase`, que git ignora y no se sube.
+
 ### 1. Supabase
 
 1. En el proyecto de Supabase, abre **SQL Editor** y ejecuta en orden los archivos de `supabase/migrations/`:
-   `…01_esquema.sql`, `…02_seguridad.sql`, `…03_reservas.sql` y `…04_datos_iniciales.sql`.
+   `…01_esquema.sql`, `…02_seguridad.sql`, `…03_reservas.sql`, `…04_datos_iniciales.sql` y `…05_endurecimiento.sql`.
    (Con Supabase CLI: `supabase link` y luego `supabase db push`.)
 2. **Authentication → URL Configuration**: en *Site URL* pon el dominio de Vercel (ej. `https://spazio.vercel.app`) y agrégalo también en *Redirect URLs*.
 3. **Authentication → Providers → Email**: deja activa la confirmación por correo. En *Password security*, activa el bloqueo de contraseñas filtradas.
