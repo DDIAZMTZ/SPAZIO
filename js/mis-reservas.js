@@ -11,7 +11,7 @@ import {
 const cfg = window.APP_CONFIG || {};
 const waSalon = String(cfg.whatsapp || '').replace(/\D/g, '');
 const DIAS_VISIBLES = 30;
-const raiz = document.querySelector('[data-mr]');
+let raiz = null; // contenedor donde se pinta (página /ingresar o ventana de Ingresar)
 
 let api = null;
 const st = { nombre: '', telefono: '', citas: [], abiertos: null };
@@ -140,12 +140,14 @@ function vistaLista(aviso) {
 
   const lista = (citas) => el('ul', { class: 'mr-lista' }, citas.map(tarjeta));
   vaciar(raiz).append(
-    cabeza,
-    avisoEl,
-    el('h3', { class: 'mr-subtitulo' }, 'Próximas citas'),
-    proximas.length ? lista(proximas) : el('p', { class: 'mr-vacio' }, 'No tienes citas próximas.'),
-    el('a', { class: 'btn btn--borde mr-nueva', href: '/reservar' }, 'Agendar otra cita'),
-    anteriores.length ? el('details', { class: 'mr-anteriores' }, el('summary', {}, `Citas anteriores y canceladas (${anteriores.length})`), lista(anteriores)) : null
+    ...[
+      cabeza,
+      avisoEl,
+      el('h3', { class: 'mr-subtitulo' }, 'Próximas citas'),
+      proximas.length ? lista(proximas) : el('p', { class: 'mr-vacio' }, 'No tienes citas próximas.'),
+      el('a', { class: 'btn btn--borde mr-nueva', href: '/reservar' }, 'Agendar otra cita'),
+      anteriores.length ? el('details', { class: 'mr-anteriores' }, el('summary', {}, `Citas anteriores y canceladas (${anteriores.length})`), lista(anteriores)) : null,
+    ].filter(Boolean)
   );
 }
 
@@ -237,8 +239,8 @@ function ventana(tituloTexto, { angosta = false } = {}) {
   cerrar.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
   dialog.addEventListener('close', () => {
-    document.documentElement.classList.remove('ag-abierto');
     dialog.remove();
+    if (!document.querySelector('dialog.ag[open]')) document.documentElement.classList.remove('ag-abierto');
   });
   document.documentElement.classList.add('ag-abierto');
   dialog.showModal();
@@ -481,12 +483,17 @@ async function abrirReagendar(c) {
 }
 
 // ---------- Inicio ----------
-if (raiz) {
+// Pinta Mis reservas dentro de un contenedor. Lo usan la página /ingresar y la ventana flotante de Ingresar.
+export function montarMisReservas(nodo) {
+  raiz = nodo;
   if (!configurado) {
     vaciar(raiz).append(
       el('p', { class: 'aviso aviso--info' }, 'La consulta en línea no está disponible en este momento. Escríbenos por WhatsApp con tu código de reserva.')
     );
-  } else {
-    vistaFormulario();
+    return;
   }
+  vistaFormulario();
 }
+
+const enPagina = document.querySelector('[data-mr]');
+if (enPagina) montarMisReservas(enPagina);

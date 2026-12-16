@@ -2446,3 +2446,9 @@
 .rol {
   border-radius: 22px;
 }
+/* El enlace Ingresar del menú del celular (debe ir después de .nav .solo-movil { display: none }) */
+@media (max-width: 900px) {
+  .nav.is-open .solo-movil {
+    display: block;
+  }
+}

@@ -99,7 +99,7 @@ function crearUI() {
     if (e.target === dialog) dialog.close(); // clic en el fondo
   });
   dialog.addEventListener('close', () => {
-    document.documentElement.classList.remove('ag-abierto');
+    if (!document.querySelector('dialog.ag[open]')) document.documentElement.classList.remove('ag-abierto');
     if (st.paso === 5) reiniciar();
   });
   atras.addEventListener('click', () => irA(st.paso - 1));

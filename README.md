@@ -13,7 +13,7 @@ HTML, CSS y JavaScript sin framework en **Vercel**, y **Supabase** como backend 
 | `/servicios` | Catálogo por categoría (cabello, uñas, belleza), leído de la base de datos |
 | `/nosotros` | Historia, dirección, horarios, WhatsApp e Instagram |
 | `/reservar` | Galería, reserva en línea y preguntas frecuentes |
-| `/ingresar` | **Mis reservas** para clientes y entrada del equipo por rol (Administración, Recepción, Profesional) |
+| `/ingresar` | Respaldo sin JavaScript. En el sitio, el botón **Ingresar** abre una ventana flotante: se elige **Mis reservas** (clientes) o el rol del equipo, y ahí mismo aparece el inicio de sesión |
 | `/privacidad` | Política de tratamiento de datos (Ley 1581 de 2012) |
 
 **Reserva sin cuenta.** Cualquier botón *Reservar* abre una ventana flotante paso a paso:

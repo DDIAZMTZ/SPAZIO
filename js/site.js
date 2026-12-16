@@ -66,7 +66,12 @@ document.querySelectorAll('[data-maps]').forEach((a) => {
 });
 
 // Reservar: todo enlace a /reservar (sin #ancla) abre la ventana flotante de agenda.
+// Ingresar: todo enlace a /ingresar abre la ventana flotante de ingreso.
 // Sin JavaScript, el enlace sigue llevando a la página /reservar.
+const abrirIngreso = async (opciones) => {
+  const { abrirIngreso: abrir } = await import('./ingreso.js');
+  abrir(opciones);
+};
 const abrirAgenda = async (opciones) => {
   const { abrirAgendar } = await import('./agendar.js');
   abrirAgendar(opciones);
@@ -76,7 +81,15 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href]');
   if (!a) return;
   const url = new URL(a.href, location.href);
-  if (url.origin !== location.origin || url.pathname !== '/reservar' || url.hash) return;
+  if (url.origin !== location.origin) return;
+  // Ingresar: ventana flotante para elegir cómo entrar (Mis reservas o rol del equipo)
+  if (url.pathname === '/ingresar') {
+    e.preventDefault();
+    nav?.classList.remove('is-open');
+    abrirIngreso({ vista: url.hash === '#mis-reservas' ? 'cliente' : 'inicio' });
+    return;
+  }
+  if (url.pathname !== '/reservar' || url.hash) return;
   e.preventDefault();
   nav?.classList.remove('is-open');
   abrirAgenda({

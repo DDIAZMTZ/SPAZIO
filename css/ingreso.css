@@ -1,0 +1,204 @@
+/* Ventana flotante de Ingresar (usa la base de agendar.css) */
+.ing {
+  max-width: 560px;
+}
+.ing .ag__cuerpo {
+  padding-bottom: 1.8rem;
+}
+.ing-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.9rem -0.3rem;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--vino);
+  font: 700 0.88rem var(--font-texto);
+  cursor: pointer;
+}
+.ing-volver:hover {
+  background: var(--crema);
+}
+.ing-volver .ag-ico {
+  width: 16px;
+  height: 16px;
+}
+
+/* Opción de cliente: tarjeta destacada con foto orgánica */
+.ing-cliente {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  width: 100%;
+  margin-top: 1.2rem;
+  padding: 1.1rem 3rem 1.1rem 1.1rem;
+  border: 0;
+  border-radius: 24px 60px 24px 60px / 24px 46px 24px 46px;
+  color: var(--crema);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background:
+    radial-gradient(20rem 10rem at 10% 20%, var(--vino-medio), rgba(110, 26, 28, 0) 70%),
+    var(--vino);
+  box-shadow: 0 18px 36px rgba(43, 10, 11, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ing-cliente:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 44px rgba(43, 10, 11, 0.32);
+}
+.ing-cliente__foto {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: var(--org-1, 50%);
+  border: 2px solid rgba(201, 162, 126, 0.7);
+}
+.ing-cliente__txt {
+  display: grid;
+  gap: 0.15rem;
+}
+.ing-cliente__etq {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--dorado);
+}
+.ing-cliente__txt strong {
+  font-family: var(--font-titulo);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1.05;
+}
+.ing-cliente__txt span:last-child {
+  font-size: 0.86rem;
+  color: rgba(248, 240, 234, 0.82);
+  line-height: 1.4;
+}
+.ing-cliente__flecha {
+  position: absolute;
+  right: 1.1rem;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--dorado);
+}
+
+.ing-separador {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 1.5rem 0 0.8rem;
+  font-family: var(--font-titulo);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--marron);
+}
+.ing-separador::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rosa-arena);
+}
+
+/* Roles del equipo */
+.ing-roles {
+  display: grid;
+  gap: 0.55rem;
+}
+.ing-rol {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1.5px solid var(--rosa-arena);
+  border-radius: 20px;
+  background: var(--blanco);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.ing-rol:hover {
+  border-color: var(--dorado);
+  box-shadow: 0 12px 26px rgba(92, 4, 6, 0.08);
+  transform: translateY(-1px);
+}
+.ing-rol__ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 44px;
+  border-radius: var(--org-2, 50%);
+  background: rgba(201, 162, 126, 0.2);
+  color: var(--vino);
+}
+.ing-rol__ico--reception {
+  border-radius: var(--org-3, 50%);
+}
+.ing-rol__ico--professional {
+  border-radius: var(--org-1, 50%);
+}
+.ing-rol__ico .ag-ico {
+  width: 22px;
+  height: 22px;
+}
+.ing-rol__txt {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+.ing-rol__txt strong {
+  font-family: var(--font-titulo);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--vino-profundo);
+}
+.ing-rol__txt span {
+  font-size: 0.82rem;
+  color: var(--marron);
+}
+.ing-rol__flecha {
+  color: var(--dorado);
+}
+
+/* Inicio de sesión */
+.ing-login__cabeza {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.2rem;
+}
+.ing-login__cabeza .ag__titulo,
+.ing-login__cabeza .ag__sub {
+  margin: 0;
+}
+.ing-login__cabeza .ing-rol__ico {
+  width: 58px;
+  height: 54px;
+}
+.ing-form .btn {
+  width: 100%;
+}
+.ing-form .btn--texto {
+  width: auto;
+  justify-self: center;
+}
+
+/* Mis reservas dentro de la ventana */
+.ing .mr {
+  margin-top: 1rem;
+}
+.ing .mr-form {
+  max-width: none;
+}
