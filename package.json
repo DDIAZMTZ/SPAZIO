@@ -1,0 +1,14 @@
+{
+  "name": "spazio-beauty-nails",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sitio web y sistema de reservas de Spazio Beauty & Nails (Vercel + Supabase)",
+  "type": "module",
+  "scripts": {
+    "test": "node supabase/tests/rls.test.mjs",
+    "dev": "npx --yes serve@14 -l 3000 ."
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3"
+  }
+}

@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reservar cita · Spazio Beauty &amp; Nails, Valledupar</title>
+    <meta name="description" content="Agenda tu cita en Spazio Beauty &amp; Nails: mira nuestro trabajo, elige tu servicio y reserva en línea en pocos pasos." />
+    <meta name="theme-color" content="#5C0406" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:title" content="Reservar cita · Spazio Beauty &amp; Nails, Valledupar" />
+    <meta property="og:description" content="Agenda tu cita en Spazio Beauty &amp; Nails: mira nuestro trabajo, elige tu servicio y reserva en línea en pocos pasos." />
+    <meta property="og:image" content="/img/og-spazio.jpg" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <script src="/js/config.js"></script>
+    <script type="module" src="/js/site.js"></script>
+    <script type="module" src="/js/reservar.js"></script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <header class="header">
+      <div class="contenedor header__inner">
+        <a class="marca" href="/" aria-label="Spazio Beauty & Nails, inicio">
+          <img src="/img/logo-spazio.webp" alt="" width="44" height="44" />
+          <span>Spazio</span>
+        </a>
+        <nav class="nav" id="nav" aria-label="Principal">
+          <a href="/">Inicio</a>
+          <a href="/servicios">Servicios</a>
+          <a href="/reservar#galeria">Nuestro trabajo</a>
+          <a href="/nosotros">Contacto</a>
+          <a class="solo-movil" href="/reservar#acceso">Ingresar</a>
+        </nav>
+        <div class="header__acciones">
+          <a class="ingresar" href="/reservar#acceso">Ingresar</a>
+          <a class="btn btn--sm" href="/reservar">Reservar</a>
+          <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Abrir menú">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <section class="page-hero" aria-labelledby="titulo">
+        <span class="hoja hoja--1" aria-hidden="true"></span>
+        <span class="hoja hoja--3" aria-hidden="true"></span>
+        <div class="contenedor">
+          <p class="eyebrow">Reservar</p>
+          <h1 id="titulo">Agenda tu cita en Spazio</h1>
+          <p class="lead">Mira nuestro trabajo, ingresa a tu cuenta y elige el día y la hora que mejor te queden.</p>
+          <p class="mt-lg"><a class="btn btn--lg btn--reservar" href="#acceso">Reservar</a></p>
+        </div>
+      </section>
+
+      <!-- Galería de trabajos -->
+      <section class="seccion" id="galeria" aria-labelledby="galeria-titulo">
+        <div class="contenedor">
+          <div class="seccion__titulo revelar">
+            <p class="eyebrow">Nuestro trabajo</p>
+            <h2 id="galeria-titulo">Resultados reales en nuestro salón</h2>
+            <p>Una muestra de lo que hacemos cada día. Encuentra más en nuestro Instagram.</p>
+          </div>
+          <div class="galeria revelar">
+            <figure>
+              <img src="/img/cabello-secado-galeria.webp" alt="Cepillado y secado profesional" width="470" height="440" loading="lazy" />
+              <figcaption>Cabello</figcaption>
+            </figure>
+            <figure>
+              <img src="/img/unas-manicure.webp" alt="Manicure con esmalte vino" width="336" height="286" loading="lazy" />
+              <figcaption>Uñas</figcaption>
+            </figure>
+            <figure>
+              <img src="/img/belleza-facial.webp" alt="Limpieza facial con mascarilla" width="336" height="286" loading="lazy" />
+              <figcaption>Facial</figcaption>
+            </figure>
+            <figure>
+              <img src="/img/cabello-lavado-detalle.webp" alt="Tratamiento de rehabilitación capilar" width="330" height="330" loading="lazy" />
+              <figcaption>Rehabilitación capilar</figcaption>
+            </figure>
+            <figure>
+              <img src="/img/salon-interior.webp" alt="Puestos de trabajo del salón Spazio" width="506" height="560" loading="lazy" />
+              <figcaption>Nuestro salón</figcaption>
+            </figure>
+            <figure>
+              <img src="/img/salon-panoramica.webp" alt="Vista general del salón Spazio" width="640" height="395" loading="lazy" />
+              <figcaption>Los Corales</figcaption>
+            </figure>
+          </div>
+          <p class="centrado mt-lg">
+            <a class="btn btn--borde" data-ig href="#">Ver más en Instagram</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- Pasos -->
+      <section class="seccion seccion--crema" aria-labelledby="pasos-titulo">
+        <div class="contenedor">
+          <div class="seccion__titulo revelar">
+            <p class="eyebrow">Cómo reservar</p>
+            <h2 id="pasos-titulo">Reserva en 4 pasos</h2>
+            <p>Sin llamadas ni mensajes de ida y vuelta: eliges, agendas y te llega la confirmación.</p>
+          </div>
+          <ol class="pasos revelar">
+            <li class="paso">
+              <div class="paso__foto">
+                <span class="paso__num" aria-hidden="true">1</span>
+                <img src="/img/belleza-facial.webp" alt="" width="336" height="286" loading="lazy" />
+              </div>
+              <h3>Elige</h3>
+              <p>Escoge el servicio que necesitas.</p>
+            </li>
+            <li class="paso">
+              <div class="paso__foto">
+                <span class="paso__num" aria-hidden="true">2</span>
+                <img src="/img/cabello-secado.webp" alt="" width="516" height="580" loading="lazy" />
+              </div>
+              <h3>Selecciona</h3>
+              <p>Elige a tu profesional de confianza.</p>
+            </li>
+            <li class="paso">
+              <div class="paso__foto">
+                <span class="paso__num" aria-hidden="true">3</span>
+                <img src="/img/salon-panoramica.webp" alt="" width="640" height="395" loading="lazy" />
+              </div>
+              <h3>Agenda</h3>
+              <p>Mira los días y horas libres y reserva.</p>
+            </li>
+            <li class="paso">
+              <div class="paso__foto">
+                <span class="paso__num" aria-hidden="true">4</span>
+                <img src="/img/unas-manicure.webp" alt="" width="336" height="286" loading="lazy" />
+              </div>
+              <h3>Confirma</h3>
+              <p>Recibe tu cita y recordatorio por WhatsApp.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Acceso -->
+      <section class="seccion acceso" id="acceso" aria-labelledby="acceso-titulo">
+        <span class="hoja hoja--1" aria-hidden="true"></span>
+        <span class="hoja hoja--3" aria-hidden="true"></span>
+        <div class="contenedor acceso__grid">
+          <div>
+            <p class="eyebrow">Tu cuenta</p>
+            <h2 id="acceso-titulo">Ingresa o crea tu cuenta para agendar</h2>
+            <p>Con tu cuenta eliges servicio, profesional, día y hora, y puedes ver o cancelar tus citas cuando quieras.</p>
+          </div>
+
+          <div class="panel" id="panel-acceso">
+            <!-- Fase 1: mientras el sistema no esté activo -->
+            <div data-estado="offline">
+              <h3>Agenda por WhatsApp</h3>
+              <p>Muy pronto podrás reservar en línea. Mientras tanto, escríbenos y te asignamos tu cita.</p>
+              <a class="btn btn--whatsapp" data-wa="Hola Spazio, quiero agendar una cita." href="#">Agendar por WhatsApp</a>
+              <a class="btn btn--texto" data-ig href="#">O escríbenos por Instagram</a>
+            </div>
+
+            <!-- Con sesión iniciada -->
+            <div data-estado="sesion" hidden>
+              <h3>Hola, <span data-nombre>de nuevo</span></h3>
+              <p>Tu sesión está activa.</p>
+              <a class="btn" data-ir-cuenta href="/app/cliente">Ir a mi cuenta</a>
+              <button class="btn btn--texto" type="button" data-salir>Cerrar sesión</button>
+            </div>
+
+            <!-- Formularios -->
+            <div data-estado="formularios" hidden>
+              <div class="tabs" role="tablist" aria-label="Acceso">
+                <button type="button" role="tab" id="tab-ingresar" aria-controls="form-ingresar" aria-selected="true">Ingresar</button>
+                <button type="button" role="tab" id="tab-registro" aria-controls="form-registro" aria-selected="false">Crear cuenta</button>
+              </div>
+
+              <div class="aviso" role="status" aria-live="polite" data-aviso hidden></div>
+
+              <form class="form" id="form-ingresar" role="tabpanel" aria-labelledby="tab-ingresar" novalidate>
+                <div class="campo">
+                  <label for="in-email">Correo electrónico</label>
+                  <input id="in-email" name="email" type="email" autocomplete="email" required maxlength="160" />
+                </div>
+                <div class="campo">
+                  <label for="in-pass">Contraseña</label>
+                  <input id="in-pass" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72" />
+                </div>
+                <button class="btn" type="submit">Ingresar</button>
+                <button class="btn btn--texto" type="button" data-ir="recuperar">¿Olvidaste tu contraseña?</button>
+              </form>
+
+              <form class="form" id="form-registro" role="tabpanel" aria-labelledby="tab-registro" novalidate hidden>
+                <div class="campo">
+                  <label for="re-nombre">Nombre completo</label>
+                  <input id="re-nombre" name="full_name" type="text" autocomplete="name" required minlength="2" maxlength="120" />
+                </div>
+                <div class="campo">
+                  <label for="re-tel">Celular</label>
+                  <input id="re-tel" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="3001234567" maxlength="16" />
+                </div>
+                <div class="campo">
+                  <label for="re-email">Correo electrónico</label>
+                  <input id="re-email" name="email" type="email" autocomplete="email" required maxlength="160" />
+                </div>
+                <div class="campo">
+                  <label for="re-pass">Contraseña</label>
+                  <input id="re-pass" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" />
+                  <span class="ayuda">Mínimo 8 caracteres.</span>
+                </div>
+                <label class="check">
+                  <input type="checkbox" name="privacy" required />
+                  <span>Acepto la <a href="/privacidad" target="_blank" rel="noopener">política de tratamiento de datos</a> (Ley 1581 de 2012).</span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" name="whatsapp_opt_in" />
+                  <span>Autorizo recibir confirmaciones y recordatorios de mis citas por WhatsApp.</span>
+                </label>
+                <button class="btn" type="submit">Crear cuenta</button>
+              </form>
+
+              <form class="form" id="form-recuperar" novalidate hidden>
+                <p>Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.</p>
+                <div class="campo">
+                  <label for="rc-email">Correo electrónico</label>
+                  <input id="rc-email" name="email" type="email" autocomplete="email" required maxlength="160" />
+                </div>
+                <button class="btn" type="submit">Enviar enlace</button>
+                <button class="btn btn--texto" type="button" data-ir="ingresar">Volver a ingresar</button>
+              </form>
+
+              <form class="form" id="form-nueva-clave" novalidate hidden>
+                <p>Escribe tu nueva contraseña.</p>
+                <div class="campo">
+                  <label for="nc-pass">Nueva contraseña</label>
+                  <input id="nc-pass" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" />
+                </div>
+                <button class="btn" type="submit">Guardar contraseña</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Preguntas frecuentes -->
+      <section class="seccion" aria-labelledby="faq-titulo">
+        <div class="contenedor">
+          <div class="seccion__titulo revelar">
+            <p class="eyebrow">Preguntas frecuentes</p>
+            <h2 id="faq-titulo">Antes de tu cita</h2>
+          </div>
+          <div class="faq revelar">
+            <details>
+              <summary>¿Necesito crear una cuenta para reservar?</summary>
+              <p>Sí. Con tu cuenta te mostramos solo los horarios realmente libres, guardas tu historial y puedes cancelar sin llamar.</p>
+            </details>
+            <details>
+              <summary>¿Puedo cancelar o cambiar mi cita?</summary>
+              <p>Sí, desde "Mis citas", con al menos 4 horas de anticipación. Si necesitas un cambio de último momento, escríbenos por WhatsApp.</p>
+            </details>
+            <details>
+              <summary>¿Cómo sé que mi cita quedó confirmada?</summary>
+              <p>La verás confirmada al instante en tu cuenta. Si autorizas WhatsApp, también te llega la confirmación y un recordatorio.</p>
+            </details>
+            <details>
+              <summary>¿Cómo pago mi servicio?</summary>
+              <p>El pago se hace directamente en el salón al terminar tu servicio. En la web no pedimos datos de pago.</p>
+            </details>
+            <details>
+              <summary>¿Qué pasa si llego tarde?</summary>
+              <p>Te esperamos unos minutos; si el retraso es largo, puede que tengamos que acortar o mover tu servicio para no afectar a la siguiente persona.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="contenedor">
+        <div class="footer__grid">
+          <div>
+            <a class="marca" href="/" aria-label="Spazio Beauty & Nails, inicio">
+              <img src="/img/logo-spazio.webp" alt="" width="44" height="44" loading="lazy" />
+              <span>Spazio</span>
+            </a>
+            <a class="footer__wa" data-wa href="#">WhatsApp</a>
+            <p class="footer__dir">Calle 1 #19C-66, Los Corales, Valledupar</p>
+          </div>
+          <div>
+            <h2>Enlaces</h2>
+            <ul>
+              <li><a href="/">Inicio</a></li>
+              <li><a href="/servicios">Servicios</a></li>
+              <li><a href="/reservar">Reservar</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Información</h2>
+            <ul>
+              <li><a href="/reservar#galeria">Nuestro trabajo</a></li>
+              <li><a href="/nosotros">Contacto</a></li>
+              <li><a href="/privacidad">Política de datos</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Síguenos</h2>
+            <ul>
+              <li><a data-ig href="#">Instagram</a></li>
+              <li><a data-wa href="#">WhatsApp</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="footer__legal">© <span data-year>2026</span> Spazio Beauty &amp; Nails. Todos los derechos reservados.</p>
+      </div>
+    </footer>
+  </body>
+</html>

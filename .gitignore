@@ -1,0 +1,11 @@
+node_modules/
+.vercel/
+.env
+.env.*
+supabase/.temp/
+supabase/.branches/
+*.log
+.DS_Store
+Thumbs.db
+# Documento interno de arquitectura: no se publica en el repositorio
+*.pdf

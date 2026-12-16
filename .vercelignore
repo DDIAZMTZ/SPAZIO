@@ -1,0 +1,8 @@
+# Solo se publican los archivos del sitio. Nada de SQL, pruebas ni herramientas.
+supabase
+node_modules
+README.md
+package.json
+package-lock.json
+*.pdf
+.github

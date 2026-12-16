@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agenda · Spazio Beauty &amp; Nails</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#5C0406" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/app.css" />
+    <script src="/js/config.js"></script>
+    <script type="module" src="/js/app/agenda.js"></script>
+  </head>
+  <body class="app-body">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="header">
+      <div class="contenedor header__inner">
+        <a class="marca" href="/" aria-label="Spazio Beauty & Nails, inicio">
+          <img src="/img/logo-spazio.webp" alt="" width="44" height="44" />
+          <span>Spazio</span>
+        </a>
+        <div class="header__acciones">
+          <span class="usuario" data-usuario></span>
+          <button class="btn btn--borde btn--sm" type="button" data-salir>Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenido" hidden>
+      <section class="app-hero">
+        <div class="contenedor">
+          <p class="eyebrow" data-rol>Agenda</p>
+          <h1 data-titulo-dia>Agenda del día</h1>
+          <p class="lead" data-rol-desc></p>
+        </div>
+      </section>
+
+      <div class="contenedor app-grid app-grid--uno">
+        <section class="card" aria-labelledby="agenda-titulo">
+          <h2 id="agenda-titulo" class="sr-only">Citas del día</h2>
+          <div class="agenda-barra">
+            <button class="icon-btn" type="button" data-mover="-1" aria-label="Día anterior">‹</button>
+            <label class="sr-only" for="fecha">Fecha</label>
+            <input id="fecha" type="date" data-fecha />
+            <button class="icon-btn" type="button" data-mover="1" aria-label="Día siguiente">›</button>
+            <button class="btn btn--borde btn--sm" type="button" data-hoy>Hoy</button>
+            <span class="agenda-resumen" data-resumen-dia></span>
+          </div>
+          <div class="aviso" role="status" aria-live="polite" data-aviso hidden></div>
+          <div class="agenda-lista" data-lista><p class="cargando">Cargando…</p></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
