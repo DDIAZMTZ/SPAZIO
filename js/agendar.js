@@ -12,6 +12,8 @@ const cfg = window.APP_CONFIG || {};
 const waSalon = String(cfg.whatsapp || '').replace(/\D/g, '');
 const DIAS_VISIBLES = 30;
 const PASOS = ['Servicio', 'Fecha y hora', 'Tus datos', 'Confirmar'];
+// Foto de referencia de cada categoría para la lista de servicios
+const FOTOS = { cabello: '/img/servicio-cabello.webp', unas: '/img/servicio-unas.webp', belleza: '/img/servicio-facial.webp' };
 
 let api = null; // se carga al abrir por primera vez
 let ui = null;
@@ -267,6 +269,7 @@ function vistaServicio() {
               irA(2);
             },
           },
+          el('img', { class: `ag-servicio__foto ag-servicio__foto--${s.category_slug}`, src: FOTOS[s.category_slug] || '/img/servicio-esmalte.webp', alt: '', width: '58', height: '58', loading: 'lazy' }),
           el(
             'span',
             { class: 'ag-servicio__txt' },

@@ -832,3 +832,54 @@ html.ag-abierto {
     animation: none;
   }
 }
+
+/* ---------- Profundidad y formas orgánicas (mismo estilo del sitio) ---------- */
+.ag__cabeza {
+  background:
+    radial-gradient(28rem 9rem at 12% 0%, var(--vino-medio), rgba(110, 26, 28, 0) 70%),
+    var(--vino);
+  border-bottom: 2px solid rgba(201, 162, 126, 0.45);
+}
+.ag__marca img {
+  width: 52px;
+  height: 52px;
+  padding: 2px;
+  border: 2px solid var(--dorado);
+  background: var(--vino-profundo);
+}
+.ag__cuerpo {
+  background: linear-gradient(#fdfaf8, var(--blanco) 140px);
+}
+.ag-servicio {
+  grid-template-columns: auto 1fr auto auto;
+  padding: 0.7rem 1rem 0.7rem 0.7rem;
+  border-radius: 22px;
+}
+.ag-servicio__foto {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: var(--org-1, 50%);
+  box-shadow: 0 8px 18px rgba(92, 4, 6, 0.15);
+}
+.ag-servicio__foto--unas {
+  border-radius: var(--org-2, 50%);
+}
+.ag-servicio__foto--belleza {
+  border-radius: var(--org-3, 50%);
+}
+.ag-listo__sello {
+  border-radius: var(--org-1, 50%);
+}
+@media (max-width: 640px) {
+  .ag-servicio {
+    gap: 0.7rem;
+  }
+  .ag-servicio__foto {
+    width: 48px;
+    height: 48px;
+  }
+}
+.ag-servicio__foto--cabello {
+  object-position: 78% 40%;
+}
