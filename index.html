@@ -46,17 +46,22 @@
 
     <header class="header">
       <div class="contenedor header__inner">
-        <a class="marca" href="/" aria-label="Spazio Beauty & Nails, inicio">
-          <img src="/img/logo-spazio.webp" alt="" width="44" height="44" />
-          <span>Spazio</span>
+        <a class="marca" href="/" aria-label="Spazio Beauty &amp; Nails, inicio">
+          <img class="marca__emblema" src="/img/logo-spazio.webp" alt="" width="52" height="52" />
+          <span class="marca__texto" aria-hidden="true"><span class="marca__nombre">Spazio</span><span class="marca__linea">Beauty &amp; Nails</span></span>
         </a>
         <nav class="nav" id="nav" aria-label="Principal">
           <a href="/" aria-current="page">Inicio</a>
           <a href="/servicios">Servicios</a>
           <a href="/reservar#galeria">Nuestro trabajo</a>
           <a href="/nosotros">Contacto</a>
+          <a class="solo-movil" href="/ingresar">Ingresar</a>
         </nav>
         <div class="header__acciones">
+          <a class="ingresar" href="/ingresar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" /><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" /></svg>
+            Ingresar
+          </a>
           <a class="btn btn--sm" href="/reservar">Reservar</a>
           <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Abrir menú">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -68,18 +73,22 @@
     <main id="contenido">
       <!-- Portada -->
       <section class="hero" aria-labelledby="hero-titulo">
-        <span class="hoja hoja--1" aria-hidden="true"></span>
-        <span class="hoja hoja--2" aria-hidden="true"></span>
-        <span class="hoja hoja--3" aria-hidden="true"></span>
         <div class="contenedor hero__grid">
-          <div>
-            <p class="eyebrow">Rehabilitación capilar · Belleza · Uñas</p>
-            <h1 id="hero-titulo">Sacamos a la luz la belleza que hay en ti</h1>
-            <p class="lead">
-              Centro especializado en rehabilitación capilar, belleza, bienestar y cuidado profesional, en Los Corales,
-              Valledupar.
-            </p>
-            <a class="btn btn--lg" href="/reservar">Reservar mi cita</a>
+          <div class="hero__texto">
+            <div class="hero__marca">
+              <img class="hero__emblema" src="/img/logo-spazio.webp" alt="" width="150" height="150" fetchpriority="high" />
+              <h1 id="hero-titulo">
+                <span class="hero__nombre">Spazio</span>
+                <span class="hero__linea">Beauty &amp; Nails</span>
+              </h1>
+            </div>
+            <p class="hero__lema">Sacamos a la luz la belleza que hay en ti</p>
+            <p class="hero__lead">Rehabilitación capilar, belleza y uñas en Los Corales, Valledupar.</p>
+            <div class="hero__acciones">
+              <a class="btn btn--dorado btn--lg" href="/reservar">Reservar mi cita</a>
+              <a class="btn btn--claro-borde btn--lg" href="/ingresar#mis-reservas">Ver mis reservas</a>
+            </div>
+            <p class="hero__nota">Reserva sin crear cuenta. Te confirmamos la cita por WhatsApp.</p>
           </div>
           <div class="hero__media">
             <div class="arco">
@@ -92,11 +101,8 @@
               />
             </div>
             <div class="tarjeta-flotante">
-              <img src="/img/logo-spazio.webp" alt="" width="46" height="46" />
-              <div>
-                <strong>Rehabilitación capilar</strong>
-                <small>Los Corales, Valledupar</small>
-              </div>
+              <strong>Lunes a sábado</strong>
+              <small>8:00 a. m. – 7:00 p. m.</small>
             </div>
           </div>
         </div>
@@ -322,42 +328,55 @@
     <a class="btn btn--lg reservar-fijo" href="/reservar">Reservar mi cita</a>
 
     <footer class="footer">
+      <div class="footer__cta">
+        <div class="contenedor footer__cta-inner">
+          <div>
+            <h2 class="footer__cta-titulo">Tu próxima cita está a unos clics</h2>
+            <p>Elige el servicio, el día y la hora. Sin crear cuenta.</p>
+          </div>
+          <div class="footer__cta-acciones">
+            <a class="btn btn--dorado btn--lg" href="/reservar">Reservar mi cita</a>
+            <a class="btn btn--claro-borde btn--lg" href="/ingresar#mis-reservas">Ver mis reservas</a>
+          </div>
+        </div>
+      </div>
       <div class="contenedor">
         <div class="footer__grid">
-          <div>
-            <a class="marca" href="/" aria-label="Spazio Beauty & Nails, inicio">
-              <img src="/img/logo-spazio.webp" alt="" width="44" height="44" loading="lazy" />
-              <span>Spazio</span>
-            </a>
-            <a class="footer__wa" data-wa href="#">WhatsApp</a>
+          <div class="footer__marca">
+            <a class="marca marca--grande" href="/" aria-label="Spazio Beauty &amp; Nails, inicio">
+          <img class="marca__emblema" src="/img/logo-spazio.webp" alt="" width="96" height="96" loading="lazy" />
+          <span class="marca__texto" aria-hidden="true"><span class="marca__nombre">Spazio</span><span class="marca__linea">Beauty &amp; Nails</span></span>
+        </a>
+            <p class="footer__lema">Sacamos a la luz la belleza que hay en ti.</p>
             <p class="footer__dir">Calle 1 #19C-66, Los Corales, Valledupar</p>
+            <a class="footer__wa" data-wa href="#">Escríbenos por WhatsApp</a>
           </div>
           <div>
-            <h2>Enlaces</h2>
+            <h2>El salón</h2>
             <ul>
               <li><a href="/">Inicio</a></li>
               <li><a href="/servicios">Servicios</a></li>
-              <li><a href="/reservar">Reservar</a></li>
-            </ul>
-          </div>
-          <div>
-            <h2>Información</h2>
-            <ul>
               <li><a href="/reservar#galeria">Nuestro trabajo</a></li>
               <li><a href="/nosotros">Contacto</a></li>
-              <li><a href="/privacidad">Política de datos</a></li>
-              <li><a href="/admin">Acceso del personal</a></li>
             </ul>
           </div>
           <div>
-            <h2>Síguenos</h2>
+            <h2>Tus citas</h2>
             <ul>
+              <li><a href="/reservar">Reservar</a></li>
+              <li><a href="/ingresar#mis-reservas">Mis reservas</a></li>
+              <li><a href="/privacidad">Política de datos</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Equipo</h2>
+            <ul>
+              <li><a href="/ingresar#equipo">Ingreso del equipo</a></li>
               <li><a data-ig href="#">Instagram</a></li>
-              <li><a data-wa href="#">WhatsApp</a></li>
             </ul>
           </div>
         </div>
-        <p class="footer__legal">© <span data-year>2026</span> Spazio Beauty &amp; Nails. Todos los derechos reservados.</p>
+        <p class="footer__legal">© <span data-year>2026</span> Spazio Beauty &amp; Nails. Valledupar, Colombia.</p>
       </div>
     </footer>
   </body>

@@ -1,7 +1,7 @@
 // Operaciones del panel. La seguridad real está en RLS y en las funciones de la base de datos:
 // aquí solo se llama a lo que el rol de la cuenta tiene permitido.
 import { supabase } from '../lib/supabase.js';
-import { rpc, traducir } from '../api/citas.js';
+import { rpc, traducir, MENSAJES, GENERICO } from '../api/citas.js';
 
 async function q(promesa) {
   const { data, error } = await promesa;
@@ -113,3 +113,34 @@ export function escucharCitas(alCambiar) {
     .subscribe();
   return () => supabase.removeChannel(canal);
 }
+
+// ---- Usuarios del panel (solo administración) ----
+export const usuarios = () => rpc('staff_users', {});
+export const editarUsuario = ({ id, nombre, rol, activo, profesionalId }) =>
+  rpc('staff_update_user', { p_id: id, p_full_name: nombre, p_role: rol, p_active: activo, p_professional: profesionalId || null });
+
+// Crear cuentas y cambiar contraseñas necesita la clave de servicio: lo hace la Edge Function
+// 'usuarios-equipo', que antes comprueba que quien llama es administración.
+async function funcionUsuarios(cuerpo) {
+  const { data, error } = await supabase.functions.invoke('usuarios-equipo', { body: cuerpo });
+  if (error) {
+    let codigo = '';
+    try {
+      codigo = (await error.context.json()).error || '';
+    } catch {
+      /* sin cuerpo */
+    }
+    const err = new Error(MENSAJES[codigo] || GENERICO);
+    err.codigo = codigo;
+    throw err;
+  }
+  return data;
+}
+export const crearUsuario = ({ email, password, nombre, rol, profesionalId }) =>
+  funcionUsuarios({ accion: 'crear', email, password, full_name: nombre, role: rol, professional_id: profesionalId || null });
+export const cambiarClave = (userId, password) => funcionUsuarios({ accion: 'clave', user_id: userId, password });
+
+// ---- Reportes y auditoría (solo administración) ----
+export const reporte = (desde, hasta) => rpc('staff_report', { p_from: desde, p_to: hasta });
+export const auditoria = (limite = 300) =>
+  q(supabase.from('audit_log').select('id, actor_id, action, entity, entity_id, diff, at').order('at', { ascending: false }).limit(limite));

@@ -36,7 +36,7 @@ export async function render(raiz, ctx, { accion, silencioso } = {}) {
     kpi('Citas hoy', String(deHoy.length), restantes.length ? `${restantes.length} por atender` : deHoy.length ? 'Todas atendidas' : 'Día libre'),
     gestiona ? kpi('Por confirmar', String(pendientes.length), pendientes.length ? 'Reservas web esperando respuesta' : 'Todo al día', pendientes.length ? 'kpi--alerta' : '') : null,
     kpi('Próximos 7 días', String(semana.length), 'Citas activas'),
-    gestiona ? kpi('Estimado de hoy', ingresos ? `$ ${fNum.format(ingresos)}` : '—', 'Según precios del catálogo') : null
+    ctx.rol === 'admin' ? kpi('Estimado de hoy', ingresos ? `$ ${fNum.format(ingresos)}` : '—', 'Según precios del catálogo') : null
   );
 
   // Por confirmar
@@ -129,7 +129,7 @@ export async function render(raiz, ctx, { accion, silencioso } = {}) {
         listaHoy
       )
     ),
-    gestiona && filas.length
+    ctx.rol === 'admin' && filas.length
       ? el('p', { class: 'nota-pie' }, `Ingresos estimados: suma de los precios del catálogo de las citas de hoy (sin cancelaciones ni inasistencias). Precio en 0 = ${precio(0).toLowerCase()}.`)
       : null
   );

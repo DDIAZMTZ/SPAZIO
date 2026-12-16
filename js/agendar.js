@@ -631,7 +631,7 @@ function vistaListo() {
   const r = st.resultado;
   const tel = telVisible(v.telefono(st.datos.telefono));
   const ymd = ymdDe(r.starts_at);
-  const mensaje = `Hola Spazio, hice una reserva. Código ${r.code}: ${r.service_name}, ${fechaLarga(ymd)} a las ${hora(r.starts_at)}.`;
+  const mensaje = `Hola Spazio, hice una reserva. Código ${r.code}: ${r.service_name}, ${fechaLarga(ymd)} a las ${hora(r.starts_at)}`;
   cuerpo.append(
     el(
       'div',
@@ -648,11 +648,12 @@ function vistaListo() {
         fila(I.reloj, 'Hora', `${hora(r.starts_at)} – ${hora(r.ends_at)}`),
         fila(I.casa, 'Lugar', 'Calle 1 #19C-66, Los Corales, Valledupar')
       ),
-      el('p', { class: 'aviso aviso--info' }, `Nuestro equipo te escribirá al ${tel} para confirmar tu cita. Guarda tu código por si necesitas cambiarla.`),
+      el('p', { class: 'aviso aviso--info' }, `Nuestro equipo te escribirá al ${tel} para confirmar tu cita. Si necesitas reagendarla o cancelarla, entra a Mis reservas con tu nombre y tu celular.`),
       el(
         'div',
         { class: 'ag-listo__acciones' },
         el('a', { class: 'btn btn--borde', href: archivoIcs(r), download: `cita-spazio-${r.code}.ics` }, icono(I.cal), 'Agregar a mi calendario'),
+        el('a', { class: 'btn btn--borde', href: '/ingresar#mis-reservas' }, 'Ver mis reservas'),
         waSalon ? el('a', { class: 'btn btn--whatsapp', href: enlaceWa(mensaje), target: '_blank', rel: 'noopener' }, 'Escribir por WhatsApp') : null
       )
     )

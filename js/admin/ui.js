@@ -30,6 +30,10 @@ export const I = {
   casa: ['M4 11l8-7 8 7', 'M6 10v10h12V10'],
   nota: ['M6 3h9l4 4v14H6z', 'M9 12h7M9 16h5'],
   refrescar: ['M20 11a8 8 0 1 0-2.3 5.7', 'M20 4v7h-7'],
+  usuarios: ['M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z', 'M9 12l2 2 4-4'],
+  reportes: ['M4 20V10M10 20V4M16 20v-7M22 20H2'],
+  auditoria: ['M6 3h9l4 4v14H6z', 'M9 11h7M9 15h7M9 7h3'],
+  llave: ['M14 10a4 4 0 1 0-1.2 2.8L20 20M17 17l2-2M15 15l2-2'],
 };
 
 export function icono(d, clase = 'ico') {

@@ -13,6 +13,7 @@ HTML, CSS y JavaScript sin framework en **Vercel**, y **Supabase** como backend 
 | `/servicios` | Catálogo por categoría (cabello, uñas, belleza), leído de la base de datos |
 | `/nosotros` | Historia, dirección, horarios, WhatsApp e Instagram |
 | `/reservar` | Galería, reserva en línea y preguntas frecuentes |
+| `/ingresar` | **Mis reservas** para clientes y entrada del equipo por rol (Administración, Recepción, Profesional) |
 | `/privacidad` | Política de tratamiento de datos (Ley 1581 de 2012) |
 
 **Reserva sin cuenta.** Cualquier botón *Reservar* abre una ventana flotante paso a paso:
@@ -20,17 +21,34 @@ HTML, CSS y JavaScript sin framework en **Vercel**, y **Supabase** como backend 
 Solo muestra horarios realmente libres, la reserva entra como *pendiente* y el cliente recibe un código de 6 caracteres
 y puede agregar la cita a su calendario. Desde `/servicios`, el botón de cada servicio abre la ventana con ese servicio ya elegido.
 
-**Panel del salón: `/admin`** (enlace "Acceso del personal" en el pie de página)
+**Mis reservas sin contraseña.** En `/ingresar` (botón *Ingresar* del encabezado) el cliente escribe el nombre y el celular con los que reservó
+y ve sus citas próximas y anteriores. Puede **reagendar** (elige otro día y hora libres) o **cancelar** hasta `cancel_hours` horas antes
+(4 por defecto); después, el sitio le ofrece escribir por WhatsApp. El nombre se compara sin tildes ni mayúsculas y el celular en cualquier formato.
+Una cita reagendada vuelve a *pendiente* para que el salón la confirme. Hay un límite de intentos fallidos por conexión y por celular.
+
+**Roles (según el documento de arquitectura)**
+
+| Rol | Entra por | Puede |
+| --- | --- | --- |
+| Cliente | `/ingresar` → Mis reservas (nombre + celular) | Reservar, ver, reagendar y cancelar sus propias citas |
+| Profesional | `/admin` con correo y contraseña | Ver su agenda y sus citas, marcar atendida o no asistió, ajustar su horario y bloquear su tiempo |
+| Recepción | `/admin` | Agenda, reservas y clientes: crear, confirmar, mover y cancelar citas, y bloquear horarios |
+| Administración | `/admin` | Todo lo anterior, más servicios y precios, equipo, horario del salón, usuarios, reportes y auditoría |
+
+**Panel del salón: `/admin`**
 
 | Sección | Qué hace | Quién |
 | --- | --- | --- |
-| Resumen | Citas de hoy, reservas por confirmar (confirmar con un clic y avisar por WhatsApp), próximos 7 días e ingresos estimados | Todos |
+| Resumen | Citas de hoy, reservas por confirmar (confirmar con un clic y avisar por WhatsApp), próximos 7 días e ingresos estimados (estos solo administración) | Todos |
 | Agenda | Día por profesional sobre una línea de tiempo, bloqueos y línea de la hora actual. Crear citas por teléfono | Todos (el profesional ve solo la suya) |
 | Reservas | Por confirmar, próximas e historial. Búsqueda, filtros, confirmar, atendida, no asistió, cancelar, reprogramar y exportar a CSV | Todos |
 | Clientes | Lista con número de citas, última visita y próxima cita. WhatsApp, editar, agendar y exportar | Administración y recepción |
-| Servicios | Crear y editar servicios, precios y duración, y ocultarlos de la web | Edita solo administración |
-| Equipo | Profesionales, servicios que atiende cada uno y su horario semanal (no necesitan cuenta) | Edita solo administración |
-| Horarios y cierres | Horario del salón, festivos, vacaciones y bloqueos de agenda | Horario: administración. Bloqueos: también recepción |
+| Horarios y cierres | Horario del salón, festivos, vacaciones y bloqueos de agenda. El profesional ve **Mi horario**: su horario semanal y sus bloqueos | Horario del salón: administración. Bloqueos: recepción. Lo suyo: profesional |
+| Servicios y precios | Crear y editar servicios, precios y duración, y ocultarlos de la web | Administración |
+| Equipo | Profesionales, servicios que atiende cada uno y su horario semanal | Administración |
+| Usuarios | Crear cuentas del equipo con contraseña, cambiar rol, vincular la ficha del profesional, desactivar y asignar contraseña nueva | Administración |
+| Reportes | Por periodo: citas, atendidas, ingresos, ocupación del equipo, clientes nuevos, cancelaciones, citas por día, por profesional y por servicio | Administración |
+| Auditoría | Quién hizo qué y cuándo: reservas, cambios de estado, reagendamientos del cliente, precios, usuarios | Administración |
 
 Las reservas nuevas llegan **en vivo** al panel, con sonido, aviso en pantalla y aviso del navegador aunque la pestaña esté en segundo plano.
 Si la conexión en vivo se cae, el panel revisa cada 45 segundos.
@@ -46,6 +64,13 @@ Si la conexión en vivo se cae, el panel revisa cada 45 segundos.
 En **SQL Editor** ejecuta en orden los archivos de `supabase/migrations/` (con Supabase CLI: `supabase link` y `supabase db push`).
 La migración `…06_reservas_sin_cuenta.sql` cambia al modelo de reservas sin cuenta: crea `customers` y `professionals`,
 recrea `appointments` y deja creado el profesional "Equipo Spazio", que atiende todos los servicios en el horario del salón.
+La migración `…07_clientes_roles_reportes.sql` agrega Mis reservas (consultar, reagendar y cancelar con nombre y celular),
+que el profesional maneje su horario y sus bloqueos, y las funciones de usuarios y reportes de la administración.
+
+**Edge Function `usuarios-equipo`** (`supabase/functions/usuarios-equipo/index.ts`): crea cuentas del equipo y asigna contraseñas desde la sección
+*Usuarios*. Es la única pieza que usa la clave de servicio, y solo responde a una sesión activa con rol de administración.
+Se despliega con `supabase functions deploy usuarios-equipo --no-verify-jwt` (la función comprueba la sesión por su cuenta).
+Si cambias de dominio, agrégalo a `ORIGENES` en ese archivo.
 
 **Authentication → URL Configuration**: *Site URL* con el dominio de Vercel, y en *Redirect URLs* el dominio y `…/admin`
 (para el enlace de "¿Olvidaste tu contraseña?").
@@ -64,18 +89,13 @@ recrea `appointments` y deja creado el profesional "Equipo Spazio", que atiende 
    select asignar_rol('recepcion@correo.com', 'reception');
    ```
 
-3. Entra en `/admin` con ese correo y contraseña.
+3. Entra en `/admin` con ese correo y contraseña. **El resto del equipo se crea desde la sección Usuarios del panel**, sin tocar SQL.
 
 Como los clientes ya no crean cuenta, conviene desactivar los registros públicos en
 **Authentication → Sign In / Providers → Allow new users to sign up**. El personal se crea siempre desde *Add user*.
 
-**Profesional con acceso a su agenda (opcional).** Créale un usuario con *Add user* y enlázalo a su ficha del equipo:
-
-```sql
-select asignar_rol('sofia@correo.com', 'professional');
-update professionals set profile_id = (select id from auth.users where email = 'sofia@correo.com')
- where full_name = 'Sofía';
-```
+**Profesional con acceso a su agenda.** Crea su ficha en *Equipo* y luego su cuenta en *Usuarios* con el rol Profesional,
+eligiendo esa ficha. Así ve solo su agenda y puede ajustar su horario.
 
 ### 3. Configuración del sitio
 
@@ -103,11 +123,13 @@ magick foto.jpg -resize 800x800^ -quality 82 img/unas-manicure.webp
 ## Seguridad aplicada
 
 - **RLS en todas las tablas.** El rol se lee de `profiles` y nunca de `user_metadata`. Un registro público nunca obtiene rol de personal.
-- **Los visitantes no leen ni escriben tablas**: solo llaman a `public_catalog`, `public_salon_info`, `public_availability` y `public_book`, que validan todo en el servidor.
+- **Los visitantes no leen ni escriben tablas**: solo llaman a `public_catalog`, `public_salon_info`, `public_availability`, `public_book`, `public_my_appointments`, `public_reschedule` y `public_cancel`, que validan todo en el servidor.
+- **Mis reservas**: hace falta el nombre y el celular con los que se reservó; si no coinciden, la respuesta es una lista vacía (no revela si el número existe). Máximo 10 búsquedas fallidas por hora por conexión y 30 por celular.
 - **Anti-abuso en la reserva pública**: máximo 3 reservas activas por celular (sin importar el formato del número) y 6 reservas por hora desde la misma conexión. La IP se guarda solo como hash.
 - **Sin doble reserva**: una restricción `exclude using gist` impide que dos citas activas del mismo profesional se crucen, aunque lleguen al mismo tiempo.
-- **Permisos por rol** en el panel: la recepción no cambia precios ni equipo; el profesional ve solo su agenda y no ve precios.
-- **Auditoría** (`audit_log`) de reservas, cambios de estado, reprogramaciones, profesionales, cierres, precios y horarios.
+- **Permisos por rol** en el panel y en la base de datos: la recepción no cambia precios, equipo ni usuarios; el profesional ve solo su agenda, no ve precios y solo edita su propio horario y sus bloqueos. Nadie se puede quitar a sí mismo el acceso de administración.
+- **La clave de servicio no sale del servidor**: solo la usa la Edge Function `usuarios-equipo`, que verifica la sesión y el rol antes de actuar.
+- **Auditoría** (`audit_log`) de reservas, cambios de estado, reprogramaciones, cancelaciones del cliente, usuarios, profesionales, cierres, precios y horarios. Visible en el panel solo para la administración.
 - **Cabeceras en `vercel.json`**: CSP estricta (sin scripts ni estilos en línea), HSTS, `nosniff`, `frame-ancestors 'none'`; `/admin` con `noindex` y sin caché.
 - **`supabase-js` servido desde el propio dominio** (`vendor/supabase.js`, versión 2.120.1), sin CDN externa.
 - **Sin `innerHTML` con datos de usuario**: todo se pinta con `textContent` (`js/lib/dom.js`).
@@ -119,7 +141,7 @@ npm install
 npm test
 ```
 
-Aplica las migraciones en un Postgres embebido (PGlite) que emula Supabase y verifica 45 reglas: reserva sin cuenta y sus validaciones,
+Aplica las migraciones en un Postgres embebido (PGlite) que emula Supabase y verifica 69 reglas: reserva sin cuenta y sus validaciones, Mis reservas (nombre y celular, reagendar, cancelar, plazo y límite de intentos), permisos del profesional sobre su horario, usuarios y reportes solo para administración,
 límites por celular y por conexión, que los visitantes no lean clientes ni citas, permisos de recepción y administración,
 reprogramación, reparto de una misma hora entre profesionales, la restricción contra citas cruzadas y que toda tabla tenga RLS.
 
@@ -129,4 +151,4 @@ Para ver el sitio localmente: `npm run dev` y abre `http://localhost:3000`.
 
 - **Confirmaciones automáticas por WhatsApp** (API de Meta, plantillas aprobadas). Hoy el panel abre WhatsApp con el mensaje listo.
 - **CAPTCHA** (Cloudflare Turnstile) en la reserva pública y MFA para el personal.
-- **Datos que debe confirmar el salón**: número de WhatsApp, horario real, precios, logo en alta resolución sin gorro navideño, fotos reales y dominio.
+- **Datos que debe confirmar el salón**: número de WhatsApp, horario real, precios, logo en alta resolución (el actual es de 150 px y con gorro navideño; el sitio lo muestra grande en la portada, conviene uno de al menos 600 px), fotos reales y dominio.

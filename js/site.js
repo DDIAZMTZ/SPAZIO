@@ -114,22 +114,3 @@ vitrinaBtns.forEach((btn) => {
     }, 180);
   });
 });
-
-// Aparición suave de secciones
-const revelar = document.querySelectorAll('.revelar');
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add('is-visible');
-          io.unobserve(e.target);
-        }
-      });
-    },
-    { rootMargin: '0px 0px -8% 0px' }
-  );
-  revelar.forEach((el) => io.observe(el));
-} else {
-  revelar.forEach((el) => el.classList.add('is-visible'));
-}

@@ -14,7 +14,15 @@ export const MENSAJES = {
   no_autorizado: 'Tu cuenta no tiene permiso para esta acción.',
   cita_invalida: 'No encontramos esa cita.',
   estado_invalido: 'Esa cita ya no se puede modificar.',
-  rango_invalido: 'El rango de fechas no es válido (máximo 93 días).',
+  rango_invalido: 'El rango de fechas no es válido.',
+  fuera_de_plazo: 'Faltan muy pocas horas para la cita: para cambiarla escríbenos por WhatsApp.',
+  no_quitar_propio_acceso: 'No puedes quitarte a ti mismo el acceso de administración.',
+  usuario_invalido: 'No encontramos ese usuario.',
+  rol_invalido: 'Elige un rol válido.',
+  profesional_invalido: 'Esa ficha de profesional ya está vinculada a otra cuenta.',
+  correo_invalido: 'Escribe un correo válido.',
+  correo_existente: 'Ya existe una cuenta con ese correo.',
+  clave_invalida: 'La contraseña debe tener entre 8 y 72 caracteres.',
 };
 
 export const GENERICO = 'No pudimos completar la operación. Revisa tu conexión e inténtalo de nuevo.';
@@ -57,3 +65,14 @@ export const reservar = ({ serviceId, startISO, nombre, telefono, direccion, not
     p_privacy: true,
     p_salon_slug: 'spazio',
   }).then((filas) => (Array.isArray(filas) ? filas[0] : filas));
+
+// ---- Mis reservas: el cliente se identifica con su nombre y su celular, sin contraseña ----
+export const misReservas = (nombre, telefono) =>
+  rpc('public_my_appointments', { p_name: nombre, p_phone: telefono, p_salon_slug: 'spazio' });
+
+export const cancelarMiCita = (codigo, nombre, telefono) =>
+  rpc('public_cancel', { p_code: codigo, p_name: nombre, p_phone: telefono, p_salon_slug: 'spazio' });
+
+export const reagendarMiCita = (codigo, nombre, telefono, startISO) =>
+  rpc('public_reschedule', { p_code: codigo, p_name: nombre, p_phone: telefono, p_start: startISO, p_salon_slug: 'spazio' })
+    .then((filas) => (Array.isArray(filas) ? filas[0] : filas));

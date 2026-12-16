@@ -13,10 +13,16 @@ const SECCIONES = [
   { id: 'agenda', titulo: 'Agenda', ico: I.agenda, roles: ['admin', 'reception', 'professional'], carga: () => import('./vistas/agenda.js') },
   { id: 'reservas', titulo: 'Reservas', ico: I.reservas, roles: ['admin', 'reception', 'professional'], carga: () => import('./vistas/reservas.js') },
   { id: 'clientes', titulo: 'Clientes', ico: I.clientes, roles: ['admin', 'reception'], carga: () => import('./vistas/clientes.js') },
-  { id: 'servicios', titulo: 'Servicios', ico: I.servicios, roles: ['admin', 'reception'], carga: () => import('./vistas/servicios.js') },
-  { id: 'equipo', titulo: 'Equipo', ico: I.equipo, roles: ['admin', 'reception'], carga: () => import('./vistas/equipo.js') },
-  { id: 'horarios', titulo: 'Horarios y cierres', ico: I.horarios, roles: ['admin', 'reception'], carga: () => import('./vistas/horarios.js') },
+  { id: 'horarios', titulo: 'Horarios y cierres', tituloPro: 'Mi horario', ico: I.horarios, roles: ['admin', 'reception', 'professional'], carga: () => import('./vistas/horarios.js') },
+  // Según la arquitectura: precios, servicios, equipo, usuarios, reportes y auditoría son solo de administración.
+  { id: 'servicios', titulo: 'Servicios y precios', ico: I.servicios, roles: ['admin'], carga: () => import('./vistas/servicios.js') },
+  { id: 'equipo', titulo: 'Equipo', ico: I.equipo, roles: ['admin'], carga: () => import('./vistas/equipo.js') },
+  { id: 'usuarios', titulo: 'Usuarios', ico: I.usuarios, roles: ['admin'], carga: () => import('./vistas/usuarios.js') },
+  { id: 'reportes', titulo: 'Reportes', ico: I.reportes, roles: ['admin'], carga: () => import('./vistas/reportes.js') },
+  { id: 'auditoria', titulo: 'Auditoría', ico: I.auditoria, roles: ['admin'], carga: () => import('./vistas/auditoria.js') },
 ];
+
+const tituloDe = (s) => (ctx.rol === 'professional' && s.tituloPro) || s.titulo;
 
 const ctx = {
   rol: null,
@@ -33,6 +39,8 @@ const ctx = {
 };
 
 // ---------- Ingreso ----------
+// /ingresar enlaza aquí con ?rol=admin|reception|professional para mostrar a qué entra la persona.
+const rolPedido = new URLSearchParams(location.search).get('rol');
 function pantallaIngreso({ modo = 'ingresar', mensaje } = {}) {
   document.title = 'Ingresar · Panel Spazio';
   const aviso = el('div', { class: 'aviso', role: 'alert', hidden: true });
@@ -137,7 +145,7 @@ function pantallaIngreso({ modo = 'ingresar', mensaje } = {}) {
     const titulos = { ingresar: 'Ingresa al panel', recuperar: 'Recuperar contraseña', nueva: 'Nueva contraseña' };
     vaciar(caja).append(
       el('h1', {}, titulos[m]),
-      el('p', { class: 'login__sub' }, 'Solo para el equipo de Spazio.'),
+      el('p', { class: 'login__sub' }, ROLES[rolPedido] ? `Ingreso de ${ROLES[rolPedido]} · Spazio` : 'Solo para el equipo de Spazio.'),
       aviso,
       { ingresar: formIngresar, recuperar: formRecuperar, nueva: formNueva }[m]()
     );
@@ -173,7 +181,7 @@ function estructura() {
       'a',
       { class: 'nav-item', href: `#${s.id}`, dataset: { seccion: s.id } },
       icono(s.ico),
-      el('span', {}, s.titulo),
+      el('span', {}, tituloDe(s)),
       s.id === 'reservas' ? el('span', { class: 'nav-item__cuenta', hidden: true, dataset: { pendientes: '' } }) : null
     )
   );
@@ -235,8 +243,8 @@ async function mostrar() {
     if (a.dataset.seccion === sec.id) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  refs.titulo.textContent = sec.titulo;
-  document.title = `${sec.titulo} · Panel Spazio`;
+  refs.titulo.textContent = tituloDe(sec);
+  document.title = `${tituloDe(sec)} · Panel Spazio`;
   vaciar(refs.accion);
   const mio = ++renderId;
   vaciar(refs.contenido).append(cargando());

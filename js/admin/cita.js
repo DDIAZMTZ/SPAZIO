@@ -44,7 +44,7 @@ export async function cambiar(c, estado, recargar) {
   if (estado === 'cancelled') {
     const ok = await confirmar({
       titulo: '¿Cancelar esta cita?',
-      texto: `${c.customer_name} · ${c.service_name}, ${fechaLarga(ymdDe(c.starts_at))} a las ${hora(c.starts_at)}. El horario quedará libre.`,
+      texto: `${c.customer_name} · ${c.service_name}, ${fechaLarga(ymdDe(c.starts_at))} a las ${hora(c.starts_at)} El horario quedará libre.`,
       si: 'Sí, cancelar',
       peligro: true,
     });
