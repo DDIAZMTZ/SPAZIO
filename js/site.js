@@ -28,19 +28,51 @@ if (menuBtn && nav) {
   });
 }
 
-// Botón Reservar fijo en el celular: aparece al pasar la portada
+// ---------- Un solo botón de reservar a la vista ----------
+// La página tiene varios botones de reservar, pero al hacer scroll se ve uno solo a la vez:
+// - si hay uno en el contenido, se ocultan el del encabezado y el fijo del celular;
+// - si aparecen dos en el contenido, se queda el primero hasta que salga de la pantalla;
+// - si no hay ninguno, aparece el del encabezado (computador) o el fijo de abajo (celular).
 const fijo = document.querySelector('.reservar-fijo');
-if (fijo) {
-  document.body.classList.add('con-reservar-fijo');
-  const portada = document.querySelector('.hero, .page-hero');
-  if (portada && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      fijo.classList.toggle('is-visible', !entry.isIntersecting);
-    }).observe(portada);
-  } else {
-    fijo.classList.add('is-visible');
-  }
+if (fijo) document.body.classList.add('con-reservar-fijo');
+const btnEncabezado = document.querySelector('.header__acciones > a.btn');
+const enMovil = window.matchMedia('(max-width: 720px)');
+// Solo enlaces escritos a /reservar (con o sin ?servicio=…), nunca anclas como "#" o "/reservar#galeria".
+const esReserva = (a) => /^\/reservar(\?[^#]*)?$/.test(a.getAttribute('href') || '');
+let ctaActual = null;
+function unSoloBoton() {
+  const arriba = header ? header.getBoundingClientRect().bottom : 0;
+  const enPantalla = (n) => {
+    const r = n.getBoundingClientRect();
+    const medio = r.top + r.height / 2;
+    return r.width > 0 && medio > arriba && medio < window.innerHeight;
+  };
+  const delContenido = [...document.querySelectorAll('a.btn')].filter(
+    (a) => a !== fijo && a !== btnEncabezado && !a.closest('.header, dialog') && esReserva(a)
+  );
+  const visibles = delContenido.filter(enPantalla);
+  if (!visibles.includes(ctaActual)) ctaActual = visibles[0] || null;
+  delContenido.forEach((a) => a.classList.toggle('cta-oculta', a !== ctaActual));
+  const usaFijo = Boolean(fijo && enMovil.matches);
+  if (fijo) fijo.classList.toggle('is-visible', usaFijo && !ctaActual);
+  btnEncabezado?.classList.toggle('cta-oculta', Boolean(ctaActual) || usaFijo);
 }
+let ctaPendiente = false;
+const programarCta = () => {
+  if (ctaPendiente) return;
+  ctaPendiente = true;
+  requestAnimationFrame(() => {
+    ctaPendiente = false;
+    unSoloBoton();
+  });
+};
+unSoloBoton();
+window.addEventListener('scroll', programarCta, { passive: true });
+window.addEventListener('resize', programarCta);
+window.addEventListener('load', programarCta);
+// Contenido que llega después (promociones, catálogo de servicios)
+const principal = document.querySelector('main');
+if (principal && 'MutationObserver' in window) new MutationObserver(programarCta).observe(principal, { childList: true, subtree: true });
 
 // Enlaces de WhatsApp e Instagram desde la configuración
 const waNumero = String(cfg.whatsapp || '').replace(/\D/g, '');
