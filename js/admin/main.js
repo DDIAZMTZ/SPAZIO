@@ -2,9 +2,11 @@
 import { supabase, configurado, hashInicial } from '../lib/supabase.js';
 import * as api from './api.js';
 import { el, vaciar, mostrarAviso, icono, I, toast, boton, cargando } from './ui.js';
-import { hora, fechaLarga, ymdDe, hoyYmd, sumarDias, inicioDia } from '../lib/format.js';
+import { hoyYmd, sumarDias, inicioDia } from '../lib/format.js';
 import * as v from '../lib/validate.js';
 import { logoSrc, sincronizarLogo } from '../lib/marca.js';
+import * as alarma from './alarma.js';
+import { alertaReserva, avisoSistema, estadoCampana, ajustesAvisos } from './avisos.js';
 
 const app = document.getElementById('app');
 
@@ -26,6 +28,13 @@ const SECCIONES = [
   { id: 'reportes', titulo: 'Reportes', ico: I.reportes, roles: ['admin'], carga: () => import('./vistas/reportes.js') },
   { id: 'auditoria', titulo: 'Auditoría', ico: I.auditoria, roles: ['admin'], carga: () => import('./vistas/auditoria.js') },
 ];
+
+const PRINCIPALES = {
+  admin: ['resumen', 'agenda', 'reservas', 'ingresos'],
+  reception: ['resumen', 'agenda', 'reservas', 'clientes'],
+  professional: ['resumen', 'agenda', 'reservas', 'horarios'],
+};
+const CORTOS = { resumen: 'Inicio', horarios: 'Horario' };
 
 const tituloDe = (s) => (ctx.rol === 'professional' && s.tituloPro) || s.titulo;
 
@@ -67,6 +76,7 @@ function pantallaIngreso({ modo = 'ingresar', mensaje } = {}) {
             mostrarAviso(aviso, 'error', 'Escribe tu correo y tu contraseña.');
             return;
           }
+          alarma.desbloquearSonido(); // el toque en Ingresar también habilita el sonido de la alarma
           enviar.disabled = true;
           enviar.textContent = 'Ingresando…';
           try {
@@ -191,9 +201,36 @@ function estructura() {
     )
   );
   const vivo = el('span', { class: 'vivo', title: 'Conectado: las reservas nuevas llegan solas' }, el('span', { class: 'vivo__punto' }), 'En vivo');
-  const campana = boton('', { clase: 'icon-btn', ico: I.campana, titulo: 'Activar avisos del navegador', onclick: pedirPermisoAvisos });
-  if (!('Notification' in window) || Notification.permission !== 'default') campana.hidden = true;
-  const menuBtn = boton('', { clase: 'icon-btn menu-panel', ico: I.menu, titulo: 'Menú', onclick: () => document.body.classList.toggle('nav-abierta') });
+  const campana = boton('', { clase: 'icon-btn campana', ico: I.campana, titulo: 'Avisos de reservas', onclick: () => ajustesAvisos({ alCambiar: pintarSonido }) });
+  campana.hidden = ctx.rol === 'professional';
+  const menuBtn = boton('', { clase: 'icon-btn menu-panel', ico: I.menu, titulo: 'Menú', onclick: () => menu() });
+  const avisoSonido = el(
+    'button',
+    { type: 'button', class: 'aviso-sonido', hidden: true, onclick: () => alarma.desbloquearSonido() },
+    icono(I.campana),
+    el('span', {}, 'Toca aquí para activar el sonido de las reservas')
+  );
+  // Celular: barra inferior con las cuatro secciones de todos los días y "Más" para el resto.
+  const principales = (PRINCIPALES[ctx.rol] || []).map((id) => visibles.find((s) => s.id === id)).filter(Boolean);
+  const mas = el(
+    'button',
+    { type: 'button', class: 'tabbar__item tabbar__mas', 'aria-expanded': 'false', 'aria-controls': 'menu-secciones', onclick: () => menu() },
+    el('span', { class: 'tabbar__ico' }, icono(I.menu)),
+    el('span', {}, 'Más')
+  );
+  const tabbar = el(
+    'nav',
+    { class: 'tabbar', 'aria-label': 'Secciones principales' },
+    principales.map((s) =>
+      el(
+        'a',
+        { class: 'tabbar__item', href: `#${s.id}`, dataset: { seccion: s.id } },
+        el('span', { class: 'tabbar__ico' }, icono(s.ico), s.id === 'reservas' ? el('span', { class: 'tabbar__cuenta', hidden: true, dataset: { pendientes: '' } }) : null),
+        el('span', {}, CORTOS[s.id] || tituloDe(s))
+      )
+    ),
+    mas
+  );
   const titulo = el('h1', { class: 'barra__titulo' });
   const accion = el('div', { class: 'barra__accion' });
   const contenido = el('main', { class: 'contenido', id: 'contenido', tabindex: '-1' });
@@ -204,7 +241,8 @@ function estructura() {
       { class: 'panel-app' },
       el(
         'aside',
-        { class: 'lateral' },
+        { class: 'lateral', id: 'menu-secciones' },
+        el('div', { class: 'lateral__asa', 'aria-hidden': 'true' }),
         el('a', { class: 'lateral__marca', href: '#resumen' }, el('img', { src: logoSrc(), alt: '', width: '40', height: '40' }), el('span', {}, el('strong', {}, 'Spazio'), el('small', {}, 'Panel de reservas'))),
         el('nav', { class: 'lateral__nav', 'aria-label': 'Secciones' }, enlaces),
         el(
@@ -215,11 +253,28 @@ function estructura() {
           el('button', { type: 'button', class: 'nav-item', onclick: cerrarSesion }, icono(I.salir), el('span', {}, 'Cerrar sesión'))
         )
       ),
-      el('div', { class: 'velo', onclick: () => document.body.classList.remove('nav-abierta') }),
-      el('div', { class: 'principal' }, el('header', { class: 'barra' }, menuBtn, titulo, el('div', { class: 'barra__der' }, vivo, campana, accion)), contenido)
+      el('div', { class: 'velo', onclick: () => menu(false) }),
+      el('div', { class: 'principal' }, el('header', { class: 'barra' }, menuBtn, titulo, el('div', { class: 'barra__der' }, vivo, campana, accion)), avisoSonido, contenido),
+      tabbar
     )
   );
-  refs = { titulo, accion, contenido, vivo, campana };
+  refs = { titulo, accion, contenido, vivo, campana, avisoSonido, mas };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.body.classList.contains('nav-abierta')) menu(false);
+  });
+  pintarSonido();
+}
+
+// Menú con todas las secciones: cajón lateral en tablet, hoja que sube desde abajo en celular.
+function menu(abrir = !document.body.classList.contains('nav-abierta')) {
+  document.body.classList.toggle('nav-abierta', abrir);
+  refs?.mas.setAttribute('aria-expanded', String(abrir));
+}
+
+function pintarSonido() {
+  if (!refs) return;
+  estadoCampana(refs.campana);
+  refs.avisoSonido.hidden = ctx.rol === 'professional' || alarma.preferencias().volumen === 'silencio' || alarma.sonidoListo();
 }
 
 const iniciales = (n) =>
@@ -243,13 +298,15 @@ async function mostrar() {
   const id = location.hash.slice(1).split('?')[0];
   const sec = visibles.find((s) => s.id === id) || visibles[0];
   ctx.seccion = sec.id;
-  document.body.classList.remove('nav-abierta');
-  document.querySelectorAll('.lateral__nav .nav-item').forEach((a) => {
+  menu(false);
+  refs.mas.classList.toggle('is-activo', !(PRINCIPALES[ctx.rol] || []).includes(sec.id));
+  document.querySelectorAll('.lateral__nav .nav-item, .tabbar__item[data-seccion]').forEach((a) => {
     if (a.dataset.seccion === sec.id) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
   refs.titulo.textContent = tituloDe(sec);
-  document.title = `${tituloDe(sec)} · Panel Spazio`;
+  tituloLimpio = `${tituloDe(sec)} · Panel Spazio`;
+  document.title = sinLeer ? `(${sinLeer}) ${tituloLimpio}` : tituloLimpio;
   vaciar(refs.accion);
   const mio = ++renderId;
   vaciar(refs.contenido).append(cargando());
@@ -288,44 +345,36 @@ ctx.recargarBase = cargarBase;
 let conocidas = null; // ids de reservas pendientes ya vistas
 let quitarCanal = null;
 let sondeo = null;
-let audio = null;
-let tituloBase = '';
+let tituloLimpio = '';
 let sinLeer = 0;
+let parpadeo = null;
 
-function sonar() {
-  try {
-    audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    const t = audio.currentTime;
-    [[880, 0], [1318.5, 0.16]].forEach(([f, d]) => {
-      const o = audio.createOscillator();
-      const g = audio.createGain();
-      o.type = 'sine';
-      o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t + d);
-      g.gain.exponentialRampToValueAtTime(0.18, t + d + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.5);
-      o.connect(g).connect(audio.destination);
-      o.start(t + d);
-      o.stop(t + d + 0.55);
-    });
-  } catch {
-    /* sin sonido */
-  }
+// En otra pestaña el título alterna para que se note la reserva nueva.
+function parpadearTitulo() {
+  window.clearInterval(parpadeo);
+  let alterno = false;
+  const pintar = () => {
+    document.title = alterno ? 'Nueva reserva · Spazio' : `(${sinLeer}) ${tituloLimpio}`;
+    alterno = !alterno;
+  };
+  pintar();
+  if (document.hidden) parpadeo = window.setInterval(pintar, 1000);
 }
 
-async function pedirPermisoAvisos() {
-  if (!('Notification' in window)) return;
-  const r = await Notification.requestPermission();
-  refs.campana.hidden = r !== 'default';
-  toast(r === 'granted' ? 'Listo: te avisaremos aunque estés en otra pestaña.' : 'Los avisos del navegador quedaron desactivados.', r === 'granted' ? 'ok' : 'info');
+async function abrirReserva(cita) {
+  if (!cita) {
+    location.hash = '#reservas';
+    return;
+  }
+  const { abrirCita } = await import('./cita.js');
+  abrirCita(cita, ctx);
 }
 
 function marcarPendientes(n) {
-  const cuenta = document.querySelector('[data-pendientes]');
-  if (cuenta) {
+  document.querySelectorAll('[data-pendientes]').forEach((cuenta) => {
     cuenta.textContent = String(n);
     cuenta.hidden = n === 0;
-  }
+  });
 }
 
 async function revisarNuevas({ avisar = true } = {}) {
@@ -345,28 +394,10 @@ async function revisarNuevas({ avisar = true } = {}) {
   conocidas = new Set(pendientes.map((c) => c.id));
   if (!avisar || nuevas.length === 0) return false;
 
-  sonar();
   sinLeer += nuevas.length;
-  document.title = `(${sinLeer}) ${tituloBase || document.title}`;
-  for (const c of nuevas) {
-    const texto = `Nueva reserva: ${c.customer_name} · ${c.service_name}, ${fechaLarga(ymdDe(c.starts_at))} a las ${hora(c.starts_at)}`;
-    toast(texto, 'nueva', {
-      accion: 'Ver',
-      duracion: 12000,
-      alHacer: async () => {
-        const { abrirCita } = await import('./cita.js');
-        abrirCita(c, ctx);
-      },
-    });
-    if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-      const n = new Notification('Nueva reserva en Spazio', { body: texto.replace('Nueva reserva: ', ''), icon: logoSrc(), tag: c.id });
-      n.onclick = () => {
-        window.focus();
-        location.hash = '#reservas';
-        n.close();
-      };
-    }
-  }
+  parpadearTitulo();
+  alertaReserva(nuevas, abrirReserva);
+  if (document.hidden) avisoSistema(nuevas);
   return true;
 }
 
@@ -381,22 +412,26 @@ function alCambiarCitas() {
 }
 
 function iniciarVivo() {
-  tituloBase = document.title;
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       sinLeer = 0;
-      document.title = document.title.replace(/^\(\d+\)\s*/, '');
+      window.clearInterval(parpadeo);
+      document.title = tituloLimpio;
     }
   });
-  // Desbloquea el audio con la primera interacción
-  document.addEventListener('pointerdown', () => {
-    try {
-      audio ??= new (window.AudioContext || window.webkitAudioContext)();
-      audio.resume();
-    } catch {
-      /* nada */
-    }
-  }, { once: true });
+  // El sonido queda habilitado con el primer toque o tecla (regla de los navegadores).
+  const habilitar = () => {
+    if (!alarma.sonidoListo()) alarma.desbloquearSonido();
+  };
+  document.addEventListener('pointerdown', habilitar, true);
+  document.addEventListener('keydown', habilitar, true);
+  alarma.alCambiarSonido(pintarSonido);
+  alarma.registrarServiceWorker();
+  navigator.serviceWorker?.addEventListener('message', (e) => {
+    if (e.data?.tipo === 'ir' && /^#[a-z]+$/.test(e.data.hash || '')) location.hash = e.data.hash;
+  });
+  if (alarma.preferencias().pantalla) alarma.mantenerPantalla(true);
+  pintarSonido();
 
   revisarNuevas({ avisar: false });
   try {
@@ -413,6 +448,7 @@ function iniciarVivo() {
 }
 
 function detenerVivo() {
+  alarma.detenerAlarma();
   quitarCanal?.();
   window.clearInterval(sondeo);
 }

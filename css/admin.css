@@ -2905,3 +2905,466 @@ html:has(dialog[open]) {
 .logo-opcion--vino span::before {
   background: #5c0406;
 }
+
+/* ---------- Reserva nueva: tarjeta con alarma ---------- */
+.alerta-reserva {
+  width: min(440px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 2rem 1.6rem 1.5rem;
+  border: 0;
+  border-radius: var(--radio-lg);
+  background: var(--blanco);
+  color: var(--vino-profundo);
+  text-align: center;
+  box-shadow: 0 40px 120px rgba(43, 10, 11, 0.5);
+  overflow-y: auto;
+}
+.alerta-reserva[open] {
+  animation: alerta-entra 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.2);
+}
+.alerta-reserva::backdrop {
+  background: rgba(43, 10, 11, 0.72);
+  backdrop-filter: blur(4px);
+}
+@keyframes alerta-entra {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+  }
+}
+.alerta-reserva__campana {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  background: var(--vino);
+  color: var(--crema);
+}
+.alerta-reserva__campana .ico {
+  width: 40px;
+  height: 40px;
+  transform-origin: 50% 15%;
+  animation: campana 1s ease-in-out infinite;
+}
+.alerta-reserva__campana span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--dorado);
+  animation: onda 1.6s ease-out infinite;
+}
+.alerta-reserva__campana span + span {
+  animation-delay: 0.8s;
+}
+@keyframes campana {
+  0%, 50%, 100% { transform: rotate(0); }
+  10%, 30% { transform: rotate(16deg); }
+  20%, 40% { transform: rotate(-16deg); }
+}
+@keyframes onda {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.7); opacity: 0; }
+}
+.alerta-reserva h2 {
+  font-family: var(--font-titulo);
+  font-size: 2.2rem;
+  font-weight: 600;
+  line-height: 1.05;
+}
+.alerta-reserva__origen {
+  margin: 0.4rem 0 1.2rem;
+  font-size: 0.9rem;
+  color: var(--marron);
+}
+.alerta-reserva__lista {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.alerta-reserva__cita {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: var(--crema);
+  border-left: 4px solid var(--dorado);
+}
+.alerta-reserva__cita strong {
+  font-size: 1.05rem;
+}
+.alerta-reserva__cuando {
+  font-weight: 700;
+  color: var(--vino);
+}
+.alerta-reserva__mas {
+  font-size: 0.88rem;
+  color: var(--marron);
+  text-align: center;
+}
+.alerta-reserva__acciones {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 0.6rem;
+}
+.alerta-reserva__acciones .btn {
+  min-height: 50px;
+}
+
+/* Campana de la barra: punto cuando el sonido todavía está bloqueado */
+.campana {
+  position: relative;
+}
+.campana.is-falta::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d93a2b;
+  box-shadow: 0 0 0 2px var(--blanco);
+  animation: pulso-rojo 1.6s ease-in-out infinite;
+}
+.campana.is-silencio {
+  opacity: 0.55;
+}
+@keyframes pulso-rojo {
+  50% {
+    box-shadow: 0 0 0 2px var(--blanco), 0 0 0 7px rgba(217, 58, 43, 0.25);
+  }
+}
+.aviso-sonido {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.6rem 1rem;
+  border: 0;
+  background: #fdf1e1;
+  color: #7a4a00;
+  font: 700 0.88rem var(--font-texto);
+  cursor: pointer;
+}
+.aviso-sonido[hidden] {
+  display: none;
+}
+.aviso-sonido .ico {
+  width: 18px;
+  height: 18px;
+}
+
+/* Ajustes de avisos */
+.ajustes-grupo + .ajustes-grupo {
+  margin-top: 1.4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid #f0e4dc;
+}
+.ajustes-grupo h3 {
+  margin-bottom: 0.7rem;
+  font-family: var(--font-titulo);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+.ajuste {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.8rem;
+}
+.ajuste__texto {
+  display: grid;
+  gap: 0.1rem;
+}
+.ajuste__texto strong {
+  font-size: 0.95rem;
+}
+.ajuste__texto small {
+  font-size: 0.82rem;
+  color: var(--marron);
+  line-height: 1.4;
+}
+.ajuste .switch {
+  flex: none;
+}
+.ajuste__estado {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.ajuste__estado.is-ok {
+  color: #1d5c3a;
+}
+.ajuste__estado.is-falta {
+  color: #8a5300;
+}
+
+/* ---------- Celular y tablet: el panel se usa como una app ---------- */
+.tabbar {
+  display: none;
+}
+@media (max-width: 960px) {
+  .admin {
+    background: var(--crema);
+  }
+  /* Barra superior oscura, pegada a la barra de estado del teléfono */
+  .barra {
+    min-height: 0;
+    padding: calc(0.55rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.55rem max(1rem, env(safe-area-inset-left));
+    background: var(--vino-profundo);
+    border-bottom: 0;
+    color: var(--crema);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .barra__titulo {
+    font-size: 1.55rem;
+    color: var(--crema);
+  }
+  .menu-panel {
+    display: none;
+  }
+  .barra .icon-btn {
+    border-color: rgba(235, 217, 207, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--crema);
+  }
+  .barra .campana.is-falta::after {
+    box-shadow: 0 0 0 2px var(--vino-profundo);
+  }
+  .vivo {
+    background: rgba(46, 155, 98, 0.16);
+    color: #9be0b9;
+  }
+  .barra__accion .btn--borde {
+    --fg: var(--crema);
+    border-color: rgba(235, 217, 207, 0.45);
+  }
+  /* Acción principal de cada sección: botón flotante sobre la barra inferior */
+  .barra__accion .btn:not(.btn--borde) {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: calc(76px + env(safe-area-inset-bottom) + 0.9rem);
+    z-index: 40;
+    min-height: 54px;
+    padding: 0 1.35rem;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    box-shadow: 0 14px 30px rgba(92, 4, 6, 0.38);
+  }
+  .barra__accion .btn:not(.btn--borde) .ico {
+    width: 20px;
+    height: 20px;
+  }
+  .con-alerta .barra__accion .btn:not(.btn--borde),
+  .nav-abierta .barra__accion .btn:not(.btn--borde) {
+    visibility: hidden;
+  }
+  .contenido {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom) + 5.5rem);
+  }
+  /* Los avisos emergentes aparecen encima del botón flotante, sin taparlo */
+  .toasts {
+    right: 1rem;
+    left: 1rem;
+    bottom: calc(76px + env(safe-area-inset-bottom) + 0.9rem + 54px + 0.7rem);
+    width: auto;
+  }
+
+  /* Barra inferior */
+  .tabbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 50;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    height: calc(70px + env(safe-area-inset-bottom));
+    padding: 6px max(0.4rem, env(safe-area-inset-left)) env(safe-area-inset-bottom) max(0.4rem, env(safe-area-inset-right));
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid #f0e4dc;
+    box-shadow: 0 -10px 30px rgba(43, 10, 11, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .tabbar__item {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #8c6f6a;
+    font: 700 0.7rem var(--font-texto);
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tabbar__ico {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 32px;
+    border-radius: 999px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .tabbar__ico .ico {
+    width: 23px;
+    height: 23px;
+  }
+  .tabbar__item[aria-current="page"],
+  .tabbar__mas.is-activo,
+  .tabbar__mas[aria-expanded="true"] {
+    color: var(--vino);
+  }
+  .tabbar__item[aria-current="page"] .tabbar__ico,
+  .tabbar__mas.is-activo .tabbar__ico,
+  .tabbar__mas[aria-expanded="true"] .tabbar__ico {
+    background: var(--rosa-arena);
+  }
+  .tabbar__item:focus-visible {
+    outline: none;
+  }
+  .tabbar__item:focus-visible .tabbar__ico {
+    outline: 2px solid var(--dorado);
+    outline-offset: 2px;
+  }
+  .tabbar__cuenta {
+    position: absolute;
+    top: -4px;
+    right: 4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #d93a2b;
+    color: var(--blanco);
+    font-size: 0.7rem;
+    line-height: 20px;
+    text-align: center;
+    box-shadow: 0 0 0 2px var(--blanco);
+  }
+
+  /* "Más": todas las secciones en una hoja que sube desde abajo */
+  .lateral {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 60;
+    width: auto;
+    height: auto;
+    max-height: 86dvh;
+    gap: 1rem;
+    padding: 0.6rem max(1rem, env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    border-radius: 26px 26px 0 0;
+    transform: translateY(105%);
+    /* Cerrada no se ve ni recibe el foco del teclado; se oculta al terminar de bajar */
+    visibility: hidden;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.3s;
+  }
+  .nav-abierta .lateral {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.35);
+  }
+  .lateral__asa {
+    justify-self: center;
+    align-self: center;
+    flex: none;
+    width: 44px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(235, 217, 207, 0.35);
+  }
+  .lateral__marca {
+    display: none;
+  }
+  .lateral__nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .lateral__nav .nav-item {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 84px;
+    padding: 0.7rem 0.3rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .lateral__nav .nav-item .ico {
+    width: 24px;
+    height: 24px;
+  }
+  .lateral__nav .nav-item[aria-current="page"] {
+    box-shadow: inset 0 0 0 1.5px var(--dorado);
+  }
+  .lateral__nav .nav-item__cuenta {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    margin: 0;
+  }
+  .lateral__pie {
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    padding-top: 0.8rem;
+  }
+  .lateral__pie .usuario {
+    padding: 0;
+  }
+  .lateral__pie .nav-item {
+    width: auto;
+    padding-inline: 0.7rem;
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 960px) and (min-width: 561px) {
+  .lateral {
+    left: 50%;
+    right: auto;
+    width: min(640px, 100%);
+    transform: translate(-50%, 105%);
+  }
+  .nav-abierta .lateral {
+    transform: translateX(-50%);
+  }
+  .lateral__nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .lateral__pie {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lateral__pie .usuario {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alerta-reserva[open],
+  .alerta-reserva__campana .ico,
+  .alerta-reserva__campana span,
+  .campana.is-falta::after {
+    animation: none;
+  }
+  .lateral {
+    transition: none;
+  }
+}

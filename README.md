@@ -54,8 +54,19 @@ Una cita reagendada vuelve a *pendiente* para que el salón la confirme. Hay un 
 | Reportes | Por periodo: citas, atendidas, ingresos, ocupación del equipo, clientes nuevos, cancelaciones, citas por día, por profesional y por servicio | Administración |
 | Auditoría | Quién hizo qué y cuándo: reservas, cambios de estado, reagendamientos del cliente, precios, usuarios | Administración |
 
-Las reservas nuevas llegan **en vivo** al panel, con sonido, aviso en pantalla y aviso del navegador aunque la pestaña esté en segundo plano.
+Las reservas nuevas llegan **en vivo** al panel: suena una **alarma fuerte** que se repite cada 4 segundos (hasta minuto y medio)
+hasta que alguien toca "Entendido" o "Ver reserva", el celular vibra, aparece una tarjeta grande con la reserva encima de todo
+y llega un aviso del sistema si el panel está en otra pestaña o en otra app (por el service worker `admin-sw.js`, necesario en Android).
 Si la conexión en vivo se cae, el panel revisa cada 45 segundos.
+
+La campana de la barra abre los **avisos de este equipo**: volumen (fuerte, normal o sin sonido), repetir o no, notificaciones del
+sistema, mantener la pantalla encendida (para el celular o la tablet de recepción) e instalar el panel como app. Los navegadores no
+dejan sonar nada hasta el primer toque: mientras tanto el panel muestra "Toca aquí para activar el sonido de las reservas".
+La alarma solo suena con el panel abierto; con el celular bloqueado o el panel cerrado no puede sonar.
+
+En celular y tablet el panel se usa **como una app**: barra superior oscura, barra inferior con Inicio, Agenda, Reservas y la sección
+del día a día de cada rol, "Más" con el resto en una hoja que sube desde abajo, y la acción principal como botón flotante. Se instala
+en la pantalla de inicio con `admin.webmanifest` (abre a pantalla completa en /admin).
 
 ## Puesta en marcha
 
