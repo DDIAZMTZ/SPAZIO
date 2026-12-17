@@ -3368,3 +3368,63 @@ html:has(dialog[open]) {
     transition: none;
   }
 }
+
+/* ---------- Informe en Excel (Reportes) ---------- */
+.excel {
+  display: grid;
+  gap: 1rem;
+  border-left: 4px solid var(--dorado);
+}
+.excel__cabeza h2 {
+  font-family: var(--font-titulo);
+  font-size: 1.55rem;
+  font-weight: 600;
+}
+.excel__cabeza .sub {
+  margin: 0.2rem 0 0;
+}
+.excel__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.8rem 1rem;
+}
+.excel__campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  flex: 1 1 320px;
+}
+.excel__campos:empty {
+  display: none;
+}
+.excel__campo {
+  display: grid;
+  gap: 0.3rem;
+  flex: 1 1 200px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.excel__campo input,
+.excel__campo select {
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1.5px solid var(--rosa-arena);
+  border-radius: 12px;
+  background: var(--blanco);
+  color: var(--vino-profundo);
+  font: 600 0.95rem var(--font-texto);
+}
+.excel__fila .btn {
+  min-height: 46px;
+}
+.excel__rango {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--marron);
+}
+@media (max-width: 560px) {
+  .excel__fila .btn {
+    width: 100%;
+  }
+}

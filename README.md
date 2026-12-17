@@ -51,7 +51,7 @@ Una cita reagendada vuelve a *pendiente* para que el salón la confirme. Hay un 
 | Galería | Subir fotos de trabajos reales a la sección "Nuestro trabajo" (`/reservar#galeria`): etiqueta, descripción, orden, ocultar y borrar. Las fotos se reducen y se convierten a WebP en el navegador, sin datos EXIF (ubicación GPS, cámara) | Administración |
 | Equipo | Profesionales, servicios que atiende cada uno y su horario semanal | Administración |
 | Usuarios | Crear cuentas del equipo con contraseña, cambiar rol, vincular la ficha del profesional, desactivar y asignar contraseña nueva | Administración |
-| Reportes | Por periodo: citas, atendidas, ingresos, ocupación del equipo, clientes nuevos, cancelaciones, citas por día, por profesional y por servicio | Administración |
+| Reportes | Por periodo: citas, atendidas, ingresos, ocupación del equipo, clientes nuevos, cancelaciones, citas por día, por profesional y por servicio. **Informe en Excel** (diario, semanal, quincenal o mensual) con el logo, comparación con el periodo anterior, gráficos y el detalle de cada cita; y un **comparativo de todos los meses** (hasta 24) con la diferencia y el porcentaje de subida o bajada de los ingresos y gráficos. El Excel se arma en el navegador, sin librerías externas (`js/admin/xlsx.js` y `js/admin/informe.js`) | Administración |
 | Auditoría | Quién hizo qué y cuándo: reservas, cambios de estado, reagendamientos del cliente, precios, usuarios | Administración |
 
 Las reservas nuevas llegan **en vivo** al panel: suena una **alarma fuerte** que se repite cada 4 segundos (hasta minuto y medio)

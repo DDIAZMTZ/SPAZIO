@@ -2,6 +2,7 @@
 import * as api from '../api.js';
 import { el, vaciar, vacio, cargando, boton } from '../ui.js';
 import { hoyYmd, sumarDias, diaNum, mesCorto, fechaLarga, ESTADOS } from '../../lib/format.js';
+import { tarjetaExcel } from './exportar.js';
 
 const fNum = new Intl.NumberFormat('es-CO');
 const pesos = (n) => `$ ${fNum.format(Math.round(Number(n) || 0))}`;
@@ -194,6 +195,6 @@ export async function render(raiz, ctx) {
     );
   }
 
-  vaciar(raiz).append(el('div', { class: 'filtros' }, pestanas, el('div', { class: 'rango' }, desde, el('span', { class: 'sub' }, 'a'), hasta)), contenido);
+  vaciar(raiz).append(tarjetaExcel(ctx), el('div', { class: 'filtros' }, pestanas, el('div', { class: 'rango' }, desde, el('span', { class: 'sub' }, 'a'), hasta)), contenido);
   await cargar();
 }
