@@ -2775,6 +2775,17 @@
   pointer-events: none;
   overflow: hidden;
 }
+/* El viento nace en la boquilla del secador (pasa por detrás del botón) y se desvanece hacia los bordes */
+.clave-secador__aire {
+  right: 34px;
+  border-radius: inherit;
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 10px, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0, #000 10px, #000 82%, transparent 100%);
+}
+.clave-secador.is-soplando .clave-secador__btn {
+  background: transparent;
+  z-index: 1;
+}
 .clave-secador__vista {
   display: flex;
   align-items: center;
@@ -2816,42 +2827,144 @@
     opacity: 1;
     transform: none;
   }
+  18% {
+    opacity: 1;
+    transform: translate(1.5px, -1px) rotate(-12deg);
+  }
   100% {
     opacity: 0;
-    transform: translate(-22px, -9px) rotate(-120deg) scale(0.3);
+    transform: translate(var(--px, -26px), var(--py, -8px)) rotate(var(--pr, -140deg)) scale(0.25);
   }
 }
+
+/* ---------- Viento del secador ---------- */
 .clave-secador__aire {
   display: none;
 }
-.clave-secador.is-soplando .clave-secador__aire {
+.clave-secador.is-soplando .clave-secador__aire,
+.clave-secador.is-apagando .clave-secador__aire {
   display: block;
 }
-/* Ráfagas de aire tibio que salen de la boquilla hacia el texto */
-.clave-secador__aire i {
-  position: absolute;
-  right: 0;
-  width: 45%;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(to left, rgba(201, 162, 126, 0.95), rgba(201, 162, 126, 0));
-  animation: clave-aire 0.55s linear infinite;
+.clave-secador.is-soplando .clave-secador__aire {
+  animation: clave-encender 0.18s ease-out both;
 }
-.clave-secador__aire i:nth-child(1) { top: 32%; animation-delay: 0s; }
-.clave-secador__aire i:nth-child(2) { top: 50%; width: 60%; animation-delay: 0.14s; background: linear-gradient(to left, rgba(92, 4, 6, 0.45), rgba(92, 4, 6, 0)); }
-.clave-secador__aire i:nth-child(3) { top: 66%; animation-delay: 0.27s; }
-.clave-secador__aire i:nth-child(4) { top: 42%; width: 30%; animation-delay: 0.4s; }
-@keyframes clave-aire {
+.clave-secador.is-apagando .clave-secador__aire {
+  animation: clave-apagar 0.3s ease-in both;
+}
+@keyframes clave-encender {
+  from { opacity: 0; }
+}
+@keyframes clave-apagar {
+  to { opacity: 0; }
+}
+.clave-secador__rafagas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Ráfagas: un trazo que recorre la curva desde la boquilla, rápido al salir y frenando al alejarse */
+.clave-secador__rafaga {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 95 420;
+  stroke-dashoffset: 95;
+  animation: clave-rafaga var(--t, 0.6s) cubic-bezier(0.15, 0.55, 0.4, 1) var(--r, 0s) infinite;
+}
+@keyframes clave-rafaga {
+  0% {
+    stroke-dashoffset: 95;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -330;
+    opacity: 0.2;
+  }
+}
+/* Corriente de aire tibio: ancha, difusa y ondulando */
+.clave-secador__corriente {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+  opacity: 0.1;
+  filter: blur(3px);
+  animation: clave-ondula 0.22s ease-in-out infinite alternate;
+}
+.clave-secador__corriente + .clave-secador__corriente {
+  animation-duration: 0.29s;
+  animation-direction: alternate-reverse;
+}
+/* Turbulencia: cada grupo de ráfagas tiembla a su ritmo */
+.clave-secador__ola {
+  animation: clave-ondula 0.16s ease-in-out infinite alternate;
+}
+.clave-secador__ola--1 {
+  animation-duration: 0.21s;
+  animation-direction: alternate-reverse;
+}
+.clave-secador__ola--2 {
+  animation-duration: 0.13s;
+}
+@keyframes clave-ondula {
+  from { transform: translateY(-1.2px); }
+  to { transform: translateY(1.2px); }
+}
+/* Calor a la salida de la boquilla */
+.clave-secador__calor {
+  position: absolute;
+  top: 50%;
+  right: -10px;
+  width: 80px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 100% 50%, rgba(226, 160, 110, 0.42), rgba(226, 180, 140, 0.16) 45%, rgba(235, 217, 207, 0) 72%);
+  filter: blur(4px);
+  transform-origin: 100% 50%;
+  transform: translateY(-50%);
+  animation: clave-calor 0.2s ease-in-out infinite alternate;
+}
+@keyframes clave-calor {
+  from {
+    opacity: 0.75;
+    transform: translateY(-50%) scale(0.85, 0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.08, 1.05);
+  }
+}
+/* Motas que arrastra el viento */
+.clave-secador__mota {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(201, 162, 126, 0.9);
+  opacity: 0;
+  animation: clave-mota var(--t, 0.6s) cubic-bezier(0.2, 0.6, 0.4, 1) var(--r, 0s) infinite;
+}
+.clave-secador__mota:nth-child(3n) {
+  background: rgba(92, 4, 6, 0.45);
+  width: 2px;
+  height: 2px;
+}
+@keyframes clave-mota {
   0% {
     opacity: 0;
-    transform: translateX(10%);
+    transform: translate(0, 0) scale(var(--z, 1));
   }
-  25% {
+  15% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translateX(-190%);
+    transform: translate(-280px, var(--dy, 0px)) scale(var(--z, 1));
   }
 }
 /* El secador vibra mientras está encendido */
@@ -2865,7 +2978,8 @@
 @media (prefers-reduced-motion: reduce) {
   .clave-secador__l,
   .clave-secador__c::before,
-  .clave-secador__aire i,
+  .clave-secador__aire,
+  .clave-secador__aire *,
   .clave-secador.is-soplando .clave-secador__ico {
     animation: none;
   }
