@@ -24,8 +24,10 @@ function lista(img, ms = 1500) {
   return Promise.race([img.decode().then(() => true, () => false), espera(ms).then(() => false)]);
 }
 
+const suave = () => H.classList.contains('intro-suave');
+
 function terminar(capa) {
-  H.classList.remove('intro', 'intro-lista');
+  H.classList.remove('intro', 'intro-lista', 'intro-suave');
   capa?.remove();
 }
 
@@ -48,6 +50,13 @@ function chispas(logo, x, y) {
 }
 
 async function entradaGorro(logo, gorro) {
+  if (suave()) {
+    // Movimiento reducido: el logo aparece con un fundido y el gorro baja apenas, también con fundido
+    await logo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out', fill: 'both' }).finished;
+    gorro.classList.add('is-cayendo');
+    await gorro.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'ease-out', fill: 'both' }).finished;
+    return;
+  }
   await logo.animate(
     [
       { opacity: 0, transform: 'scale(.72)', filter: 'blur(8px)' },
@@ -125,10 +134,10 @@ async function aSuLugar(capa, logo, destino) {
   const a = logo.getBoundingClientRect();
   const b = destino.getBoundingClientRect();
   const fondo = capa.querySelector('.intro__fondo');
-  const visible = b.width > 0 && b.bottom > 0 && b.top < innerHeight;
+  const visible = !suave() && b.width > 0 && b.bottom > 0 && b.top < innerHeight;
   fondo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 620, delay: 160, easing: 'ease-in-out', fill: 'forwards' });
   if (!visible) {
-    await logo.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.6)' }], { duration: 450, fill: 'forwards' }).finished;
+    await logo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 150, easing: 'ease-in-out', fill: 'forwards' }).finished;
     return;
   }
   const s = b.width / a.width;
@@ -197,7 +206,7 @@ export async function iniciarIntro(marcaLista) {
     if (propio) await entradaPropia(logo);
     else await entradaGorro(logo, gorro);
     if (saltada) return;
-    await espera(propio ? 150 : 280);
+    await espera(suave() ? 650 : propio ? 150 : 280);
     if (saltada) return;
     await aSuLugar(capa, logo, destino);
   } catch (e) {

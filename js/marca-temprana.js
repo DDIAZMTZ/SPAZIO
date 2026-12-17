@@ -6,18 +6,23 @@ try {
   /* sin almacenamiento: se ve el logo de siempre y luego cambia */
 }
 
-// Presentación del logo al abrir la web (js/intro.js): una vez por visita, solo en las páginas públicas
-// y nunca si la persona pidió reducir el movimiento. Se marca ya, antes de pintar, para que no se vea
-// la página un instante antes de que empiece.
+// Presentación del logo al abrir la web (js/intro.js): cada vez que se abre o se recarga la web,
+// pero no al pasar de una página a otra dentro de ella. Solo en las páginas públicas. Si el dispositivo
+// pide reducir el movimiento, sale una versión suave (fundidos, sin vuelo). Se marca ya, antes de pintar,
+// para que la página no se vea un instante antes de que empiece. Las pruebas automáticas la omiten.
 try {
-  if (
-    !/^\/admin/.test(location.pathname) &&
-    !sessionStorage.getItem('spazio.intro') &&
-    !matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    sessionStorage.setItem('spazio.intro', '1');
+  var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+  var tipo = nav ? nav.type : 'navigate';
+  var interna = false;
+  try {
+    interna = !!document.referrer && new URL(document.referrer).origin === location.origin;
+  } catch (e) {
+    interna = false;
+  }
+  if (!/^\/admin/.test(location.pathname) && !navigator.webdriver && (tipo === 'reload' || (tipo === 'navigate' && !interna))) {
     document.documentElement.classList.add('intro');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-suave');
   }
 } catch (e) {
-  /* sin almacenamiento de sesión: sin presentación */
+  /* sin presentación */
 }
