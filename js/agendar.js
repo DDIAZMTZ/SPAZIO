@@ -11,6 +11,11 @@ import {
 const cfg = window.APP_CONFIG || {};
 const waSalon = String(cfg.whatsapp || '').replace(/\D/g, '');
 const DIAS_VISIBLES = 30;
+// Las horas libres cambian mientras la persona decide (otra clienta reserva, el salón bloquea):
+// pasado este tiempo se vuelven a pedir antes de mostrarlas o de confirmar.
+const FRESCO_MS = 30_000;
+const REFRESCO_MS = 60_000;
+const YA_NO_ESTA = 'La hora que habías elegido ya no está disponible. Elige otra, por favor.';
 const PASOS = ['Servicio', 'Fecha y hora', 'Tus datos', 'Confirmar'];
 // Foto de referencia de cada categoría para la lista de servicios
 const FOTOS = { cabello: '/img/servicio-cabello.webp', unas: '/img/servicio-unas.webp', belleza: '/img/servicio-facial.webp' };
@@ -25,6 +30,7 @@ const st = {
   servicio: null,
   dia: null,
   slots: [],
+  slotsEn: 0, // cuándo se cargaron las horas (ms)
   slot: null,
   datos: { nombre: '', telefono: '', direccion: '', notas: '', privacidad: false },
   resultado: null,
@@ -108,7 +114,7 @@ function crearUI() {
 }
 
 function reiniciar() {
-  Object.assign(st, { paso: 1, servicio: null, dia: null, slots: [], slot: null, resultado: null });
+  Object.assign(st, { paso: 1, servicio: null, dia: null, slots: [], slotsEn: 0, slot: null, resultado: null });
   st.datos.notas = '';
 }
 
@@ -124,7 +130,10 @@ async function avanzar() {
   if (st.paso === 1 && st.servicio) return irA(2);
   if (st.paso === 2 && st.slot) return irA(3);
   if (st.paso === 3) {
-    if (validarDatos()) irA(4);
+    if (validarDatos()) {
+      irA(4);
+      verificarSlot();
+    }
     return;
   }
   if (st.paso === 4) return confirmar();
@@ -300,12 +309,17 @@ async function cargarSlots(ymd) {
   );
 }
 
-async function elegirDia(ymd, { buscarSiguiente = false } = {}) {
-  st.dia = ymd;
-  st.slot = null;
-  st.slots = null;
-  st.cargando = true;
-  pintar(false);
+let pedidoSlots = 0;
+async function elegirDia(ymd, { buscarSiguiente = false, silencioso = false } = {}) {
+  const mio = ++pedidoSlots;
+  const previo = st.slot;
+  if (!silencioso) {
+    st.dia = ymd;
+    st.slot = null;
+    st.slots = null;
+    st.cargando = true;
+    pintar(false);
+  }
   const hoy = hoyYmd();
   try {
     let dia = ymd;
@@ -318,17 +332,58 @@ async function elegirDia(ymd, { buscarSiguiente = false } = {}) {
       if (dia > sumarDias(hoy, DIAS_VISIBLES - 1)) break;
       if (abierto(dia)) slots = await cargarSlots(dia);
     }
-    if (st.paso !== 2 || st.dia !== ymd) return; // la persona cambió de día mientras cargaba
+    if (mio !== pedidoSlots || st.paso !== 2) return; // llegó otra búsqueda más nueva o la persona siguió
     st.dia = slots.length ? dia : ymd;
     st.slots = slots;
+    st.slotsEn = Date.now();
     st.errorSlots = false;
+    if (silencioso && previo && !slots.includes(previo)) {
+      st.slot = null;
+      st.aviso = YA_NO_ESTA;
+    }
   } catch {
-    st.slots = [];
-    st.errorSlots = true;
+    if (mio !== pedidoSlots) return;
+    if (!silencioso) {
+      st.slots = [];
+      st.errorSlots = true;
+    }
+    st.slotsEn = Date.now();
   } finally {
-    st.cargando = false;
-    if (st.paso === 2) pintar(false);
+    if (mio === pedidoSlots) {
+      st.cargando = false;
+      if (st.paso === 2) pintar(false);
+    }
   }
+}
+
+// Comprueba que la hora elegida siga libre (al reabrir la ventana o antes de confirmar).
+async function verificarSlot() {
+  if (!st.slot || !st.dia || Date.now() - st.slotsEn < FRESCO_MS) return;
+  const slot = st.slot;
+  try {
+    const slots = await cargarSlots(st.dia);
+    st.slotsEn = Date.now();
+    if (st.slot !== slot || st.paso < 3 || st.paso > 4) return;
+    st.slots = slots;
+    if (!slots.includes(slot) || new Date(slot) <= Date.now()) {
+      st.slot = null;
+      st.aviso = YA_NO_ESTA;
+      irA(2);
+    }
+  } catch {
+    /* sin conexión: al confirmar, la base de datos vuelve a validar */
+  }
+}
+
+// Mientras la ventana está abierta en el paso de la hora, las horas se mantienen al día.
+function refrescarSlots() {
+  if (!ui?.dialog.open || st.paso !== 2 || !st.dia || st.cargando || document.hidden) return;
+  if (st.dia < hoyYmd()) {
+    Object.assign(st, { dia: null, slot: null, slots: [], slotsEn: 0 });
+    pintar(false);
+    return;
+  }
+  if (Date.now() - st.slotsEn >= FRESCO_MS) elegirDia(st.dia, { silencioso: true });
 }
 
 function vistaFecha() {
@@ -341,6 +396,7 @@ function vistaFecha() {
   }
 
   const hoy = hoyYmd();
+  if (st.dia && st.dia < hoy) Object.assign(st, { dia: null, slot: null, slots: [], slotsEn: 0 });
   if (!st.dia) {
     let primero = hoy;
     for (let i = 0; i < 7 && !abierto(primero); i++) primero = sumarDias(primero, 1);
@@ -405,7 +461,11 @@ function vistaFecha() {
     zona.append(errorCarga('No pudimos cargar los horarios.', () => elegirDia(st.dia)));
     return;
   }
-  if (st.slots.length === 0) {
+  const ahora = Date.now();
+  const vigentes = st.slots.filter((s) => new Date(s).getTime() > ahora);
+  // Si pasó un rato desde que se cargaron (volvió de "Tus datos", reabrió la ventana), se piden de nuevo.
+  if (!st.cargando && ahora - st.slotsEn >= FRESCO_MS) window.setTimeout(refrescarSlots, 0);
+  if (vigentes.length === 0) {
     zona.append(
       el(
         'div',
@@ -427,7 +487,7 @@ function vistaFecha() {
     ['Noche', (h) => h >= 17],
   ];
   for (const [nombre, cond] of franjas) {
-    const deFranja = st.slots.filter((s) => cond(horaNum(s)));
+    const deFranja = vigentes.filter((s) => cond(horaNum(s)));
     if (!deFranja.length) continue;
     zona.append(
       el('p', { class: 'ag-grupo' }, nombre),
@@ -678,6 +738,7 @@ function cargarCss() {
   return cssListo;
 }
 
+let refrescoActivo = false;
 export async function abrirAgendar({ categoria, servicio } = {}) {
   await cargarCss();
   if (!ui) ui = crearUI();
@@ -699,6 +760,12 @@ export async function abrirAgendar({ categoria, servicio } = {}) {
   document.documentElement.classList.add('ag-abierto');
   ui.dialog.showModal();
   pintar(true);
+  if (!refrescoActivo) {
+    refrescoActivo = true;
+    window.setInterval(refrescarSlots, REFRESCO_MS);
+    document.addEventListener('visibilitychange', refrescarSlots);
+  }
+  if (st.paso === 3 || st.paso === 4) verificarSlot();
   if (st.preServicio) {
     const id = st.preServicio;
     const esperar = async () => {

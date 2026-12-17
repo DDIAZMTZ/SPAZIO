@@ -412,7 +412,8 @@ async function abrirReagendar(c) {
       );
       return;
     }
-    if (!r.slots.length) {
+    const vigentes = r.slots.filter((s) => new Date(s).getTime() > Date.now()); // si la ventana quedó abierta un rato
+    if (!vigentes.length) {
       zona.append(
         el(
           'div',
@@ -424,7 +425,7 @@ async function abrirReagendar(c) {
       return;
     }
     for (const [nombre, cond] of [['Mañana', (h) => h < 12], ['Tarde', (h) => h >= 12 && h < 17], ['Noche', (h) => h >= 17]]) {
-      const deFranja = r.slots.filter((s) => cond(horaNum(s)));
+      const deFranja = vigentes.filter((s) => cond(horaNum(s)));
       if (!deFranja.length) continue;
       zona.append(
         el('p', { class: 'ag-grupo' }, nombre),

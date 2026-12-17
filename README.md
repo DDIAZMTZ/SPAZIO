@@ -152,7 +152,7 @@ npm install
 npm test
 ```
 
-Aplica las migraciones en un Postgres embebido (PGlite) que emula Supabase y verifica 88 reglas: reserva sin cuenta y sus validaciones, Mis reservas (nombre y celular, reagendar, cancelar, plazo y límite de intentos), permisos del profesional sobre su horario, usuarios y reportes solo para administración, galería y promociones (el visitante ve solo lo visible y vigente; nadie más que la administración sube o borra fotos),
+Aplica las migraciones en un Postgres embebido (PGlite) que emula Supabase y verifica 100 reglas: reserva sin cuenta y sus validaciones, que una hora ocupada nunca aparezca libre (citas que se cruzan, servicios largos, todo el equipo ocupado, cierres y bloqueos, cancelar y reprogramar, hora de cierre y anticipación mínima), Mis reservas (nombre y celular, reagendar, cancelar, plazo y límite de intentos), permisos del profesional sobre su horario, usuarios y reportes solo para administración, galería y promociones (el visitante ve solo lo visible y vigente; nadie más que la administración sube o borra fotos),
 límites por celular y por conexión, que los visitantes no lean clientes ni citas, permisos de recepción y administración,
 reprogramación, reparto de una misma hora entre profesionales, la restricción contra citas cruzadas y que toda tabla tenga RLS.
 

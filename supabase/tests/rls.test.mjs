@@ -216,6 +216,65 @@ await db.query(`select staff_update_user($1, 'Laura Recepción', 'reception', tr
 const rep = (await q1(`select staff_report(current_date, current_date + 30) as r`)).r;
 check(rep.total > 0 && rep.profesionales.length >= 2 && rep.profesionales.every((p) => p.capacidad > 0), `reporte: ${rep.total} citas, ${rep.profesionales.length} profesionales con capacidad`);
 
+console.log('\nHoras ocupadas nunca aparecen libres');
+{
+  const D = (await q1(`select ($1::date + 14)::text as d`, [lunes])).d; // un lunes sin citas
+  const p2 = (n) => String(n).padStart(2, '0');
+  const at = (h, m = 0) => `${D}T${p2(h)}:${p2(m)}:00-05:00`;
+  const ms = (x) => new Date(x).getTime();
+  const MIN = 60000;
+  const libresDe = async (svc, pro, dia = D) => (await db.query(`select s from public_availability($1, $2::date, $3) s`, [svc, dia, pro])).rows.map((r) => ms(r.s));
+  const chocan = (lista, desde, hasta, dur) => lista.filter((x) => x < ms(hasta) && x + dur * MIN > ms(desde));
+  const durMani = (await q1(`select duration_min from services where id = $1`, [manicure])).duration_min;
+  const largo = await q1(`select id, duration_min from services where duration_min >= 90 and active order by duration_min desc limit 1`);
+  const finMani = new Date(ms(at(10)) + durMani * MIN).toISOString();
+
+  await as(recep);
+  const cEq = (await q1(`select staff_create_appointment($1, $2::timestamptz, $3, 'Ocupa Equipo', '3150000001') as id`, [manicure, at(10), equipo])).id;
+  await as(null, '7.7.7.1');
+  let lEq = await libresDe(manicure, equipo);
+  check(chocan(lEq, at(10), finMani, durMani).length === 0, `cita de 10:00 con Equipo Spazio: ninguna hora que se cruce aparece libre (${lEq.length} libres)`);
+  check(lEq.includes(ms(at(10)) - durMani * MIN) && lEq.includes(ms(finMani)), 'las horas justo antes y justo después sí siguen libres');
+  const lLargo = await libresDe(largo.id, equipo);
+  check(chocan(lLargo, at(10), finMani, largo.duration_min).length === 0, `un servicio de ${largo.duration_min} min no se ofrece encima de esa cita`);
+
+  // Con todos los profesionales ocupados, la hora desaparece de la web y no se puede reservar
+  await as(recep);
+  await db.query(`select staff_create_appointment($1, $2::timestamptz, $3, 'Ocupa Sofía', '3150000002')`, [manicure, at(10), sofia]);
+  await as(null, '7.7.7.2');
+  const lTodos = await libresDe(manicure, null);
+  check(chocan(lTodos, at(10), finMani, durMani).length === 0, 'con todo el equipo ocupado a las 10:00, la web no ofrece esa franja');
+  await expectError(`select * from public_book($1, $2::timestamptz, 'Intrusa', '3159990001', 'Calle 9 # 9-9', null, true)`, [manicure, at(10)], 'horario_ocupado', 'reservar a las 10:00 igual se rechaza');
+  await expectError(`select * from public_book($1, $2::timestamptz, 'Intrusa', '3159990001', 'Calle 9 # 9-9', null, true)`, [manicure, at(9, 45)], 'horario_ocupado', 'reservar a las 9:45 (se cruza) también se rechaza');
+
+  // Bloqueos: del salón y de un profesional
+  await as(recep);
+  await db.query(`insert into time_off (salon_id, during, reason) select salon_id, tstzrange($1::timestamptz, $2::timestamptz), 'Capacitación' from professionals limit 1`, [at(15), at(16)]);
+  await db.query(`insert into time_off (salon_id, professional_id, during, reason) select salon_id, $3, tstzrange($1::timestamptz, $2::timestamptz), 'Cita médica' from professionals limit 1`, [at(17), at(17, 30), equipo]);
+  await as(null, '7.7.7.3');
+  check(chocan(await libresDe(manicure, null), at(15), at(16), durMani).length === 0, 'un cierre del salón de 3 a 4 p. m. quita esas horas');
+  check(chocan(await libresDe(manicure, equipo), at(17), at(17, 30), durMani).length === 0, 'el bloqueo de un profesional quita sus horas');
+
+  // Cancelar libera; reprogramar libera la anterior y ocupa la nueva
+  await as(recep);
+  await db.query(`select set_appointment_status($1, 'cancelled')`, [cEq]);
+  await as(null, '7.7.7.4');
+  lEq = await libresDe(manicure, equipo);
+  check(lEq.includes(ms(at(10))), 'al cancelar, la hora vuelve a aparecer libre');
+  await as(recep);
+  const cSo = (await q1(`select id from appointments where professional_id = $1 and starts_at = $2::timestamptz`, [sofia, at(10)])).id;
+  await db.query(`select staff_reschedule($1, $2::timestamptz, $3)`, [cSo, at(11), sofia]);
+  const lSo = (await db.query(`select s from staff_availability($1, $2::date, $3) s`, [manicure, D, sofia])).rows.map((r) => ms(r.s));
+  check(lSo.includes(ms(at(10))) && chocan(lSo, at(11), new Date(ms(at(11)) + durMani * MIN), durMani).length === 0, 'al reprogramar, se libera la hora anterior y se ocupa la nueva (también en el panel)');
+
+  // Ninguna hora termina después del cierre, ni empieza antes de la anticipación mínima
+  await as(null, '7.7.7.5');
+  const cierre = (await q1(`select closes::text as c from public_salon_info('spazio') where weekday = 1`)).c;
+  check((await libresDe(largo.id, null)).every((x) => x + largo.duration_min * MIN <= ms(`${D}T${cierre}-05:00`)), `ningún servicio de ${largo.duration_min} min termina después del cierre (${cierre.slice(0, 5)})`);
+  const hoyB = (await q1(`select ((now() at time zone 'America/Bogota')::date)::text as d`)).d;
+  check((await libresDe(manicure, null, hoyB)).every((x) => x >= Date.now() + 59 * MIN), 'hoy no se ofrecen horas con menos de 1 hora de anticipación ni pasadas');
+}
+
 console.log('\nGalería y promociones');
 await as(admin);
 const salon = (await q1(`select auth_salon() as s`)).s;
