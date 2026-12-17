@@ -2,6 +2,7 @@
 // en la misma ventana, Mis reservas (nombre + celular) o el inicio de sesión del panel.
 import { el, vaciar, mostrarAviso } from './lib/dom.js';
 import { logoSrc } from './lib/marca.js';
+import { conSecador } from './lib/clave.js';
 import * as v from './lib/validate.js';
 
 const ROLES = {
@@ -140,7 +141,7 @@ async function vistaLogin(rol, { modo = 'ingresar' } = {}) {
     'form',
     { class: 'form ing-form', novalidate: true },
     el('div', { class: 'campo' }, el('label', { for: 'ing-email' }, 'Correo electrónico'), email),
-    modo === 'ingresar' ? el('div', { class: 'campo' }, el('label', { for: 'ing-clave' }, 'Contraseña'), clave) : null,
+    modo === 'ingresar' ? el('div', { class: 'campo' }, el('label', { for: 'ing-clave' }, 'Contraseña'), conSecador(clave).nodo) : null,
     aviso,
     enviar,
     modo === 'ingresar'

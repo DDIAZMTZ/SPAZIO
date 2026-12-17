@@ -5,6 +5,7 @@ import { el, vaciar, mostrarAviso, icono, I, toast, boton, cargando } from './ui
 import { hoyYmd, sumarDias, inicioDia } from '../lib/format.js';
 import * as v from '../lib/validate.js';
 import { logoSrc, sincronizarLogo } from '../lib/marca.js';
+import { conSecador } from '../lib/clave.js';
 import * as alarma from './alarma.js';
 import { alertaReserva, avisoSistema, estadoCampana, ajustesAvisos } from './avisos.js';
 
@@ -91,7 +92,7 @@ function pantallaIngreso({ modo = 'ingresar', mensaje } = {}) {
         },
       },
       el('div', { class: 'campo' }, el('label', { for: 'l-email' }, 'Correo electrónico'), email),
-      el('div', { class: 'campo' }, el('label', { for: 'l-clave' }, 'Contraseña'), clave),
+      el('div', { class: 'campo' }, el('label', { for: 'l-clave' }, 'Contraseña'), conSecador(clave).nodo),
       enviar,
       el('button', { class: 'btn btn--texto', type: 'button', onclick: () => pintar('recuperar') }, '¿Olvidaste tu contraseña?')
     );
@@ -150,7 +151,7 @@ function pantallaIngreso({ modo = 'ingresar', mensaje } = {}) {
         },
       },
       el('p', { class: 'login__texto' }, 'Escribe tu nueva contraseña.'),
-      el('div', { class: 'campo' }, el('label', { for: 'n-clave' }, 'Nueva contraseña'), clave, el('span', { class: 'ayuda' }, 'Mínimo 8 caracteres.')),
+      el('div', { class: 'campo' }, el('label', { for: 'n-clave' }, 'Nueva contraseña'), conSecador(clave).nodo, el('span', { class: 'ayuda' }, 'Mínimo 8 caracteres.')),
       enviar
     );
   };
@@ -487,6 +488,9 @@ async function arrancar() {
   app.removeAttribute('aria-busy');
   estructura();
   window.addEventListener('hashchange', mostrar);
+  // Celular: el botón flotante se encoge a un círculo al bajar, para no tapar las tarjetas
+  const fabMini = () => document.body.classList.toggle('fab-mini', window.scrollY > 60);
+  window.addEventListener('scroll', fabMini, { passive: true });
   await mostrar();
   iniciarVivo();
 }

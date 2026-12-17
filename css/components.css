@@ -2664,8 +2664,9 @@
 /* La foto se ajusta al alto de cada pantalla en vez de un alto fijo que empujaba el texto fuera de la vista. */
 @media (max-width: 900px) {
   .hero__foto {
-    height: min(118vw, 560px, max(230px, calc(100vh - var(--header-h) - 300px)));
-    height: min(118vw, 560px, max(230px, calc(100svh - var(--header-h) - 300px)));
+    /* 380px = título, texto y los dos botones (Reservar y Ver mis reservas) completos debajo de la foto */
+    height: min(118vw, 560px, max(190px, calc(100vh - var(--header-h) - 380px)));
+    height: min(118vw, 560px, max(190px, calc(100svh - var(--header-h) - 380px)));
   }
   .hero__foto img {
     object-position: 50% 58%;
@@ -2683,9 +2684,189 @@
   }
 }
 @media (max-width: 900px) and (max-height: 700px) {
+  .hero__foto {
+    height: max(190px, calc(100vh - var(--header-h) - 335px));
+    height: max(190px, calc(100svh - var(--header-h) - 335px));
+  }
+  .hero h1 {
+    font-size: clamp(2.1rem, 9.6vw, 3rem);
+    margin-bottom: 0.6rem;
+  }
+  .hero__lead {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+  .hero__acciones {
+    gap: 0.6rem;
+  }
   .sello--portada {
     width: 104px;
     height: 94px;
     font-size: 0.95rem;
+  }
+}
+
+/* ---------- Contraseña con secador: el aire sopla los puntos y aparecen las letras (js/lib/clave.js) ---------- */
+.clave-secador {
+  position: relative;
+  display: block;
+}
+/* [type] sube la especificidad por encima de .admin .campo input, que también fija el padding */
+.clave-secador .clave-secador__input[type] {
+  width: 100%;
+  padding-right: 3.4rem;
+}
+.clave-grupo .clave-secador {
+  flex: 1;
+  min-width: 0;
+}
+.clave-secador__btn {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--marron);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.clave-secador__btn:hover,
+.clave-secador__btn[aria-pressed="true"] {
+  color: var(--vino);
+  background: var(--crema);
+}
+.clave-secador__btn:focus-visible {
+  outline: 3px solid rgba(201, 162, 126, 0.6);
+  outline-offset: 1px;
+}
+.clave-secador__ico {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.clave-secador__soplo {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.clave-secador__btn[aria-pressed="true"] .clave-secador__soplo {
+  opacity: 1;
+}
+
+/* Mientras sopla: el texto real se oculta y una capa muestra punto por punto cómo se va */
+.clave-secador.is-soplando .clave-secador__input {
+  color: transparent;
+}
+.clave-secador__vista,
+.clave-secador__aire {
+  position: absolute;
+  inset: 0 3.4rem 0 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.clave-secador__vista {
+  display: flex;
+  align-items: center;
+  white-space: pre;
+}
+.clave-secador__c {
+  position: relative;
+  display: inline-block;
+}
+/* La letra (desenfocada al principio, como si el aire la secara) y el punto van por separado */
+.clave-secador__l {
+  display: inline-block;
+  color: transparent;
+  animation: clave-letra 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) var(--d, 0ms) both;
+}
+.clave-secador__c::before {
+  content: "•";
+  position: absolute;
+  inset: 0;
+  color: var(--vino-profundo);
+  text-align: center;
+  animation: clave-punto 0.55s ease-in var(--d, 0ms) both;
+}
+@keyframes clave-letra {
+  0%,
+  25% {
+    color: transparent;
+    filter: blur(4px);
+    transform: translateX(6px);
+  }
+  100% {
+    color: inherit;
+    filter: blur(0);
+    transform: none;
+  }
+}
+@keyframes clave-punto {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-22px, -9px) rotate(-120deg) scale(0.3);
+  }
+}
+.clave-secador__aire {
+  display: none;
+}
+.clave-secador.is-soplando .clave-secador__aire {
+  display: block;
+}
+/* Ráfagas de aire tibio que salen de la boquilla hacia el texto */
+.clave-secador__aire i {
+  position: absolute;
+  right: 0;
+  width: 45%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to left, rgba(201, 162, 126, 0.95), rgba(201, 162, 126, 0));
+  animation: clave-aire 0.55s linear infinite;
+}
+.clave-secador__aire i:nth-child(1) { top: 32%; animation-delay: 0s; }
+.clave-secador__aire i:nth-child(2) { top: 50%; width: 60%; animation-delay: 0.14s; background: linear-gradient(to left, rgba(92, 4, 6, 0.45), rgba(92, 4, 6, 0)); }
+.clave-secador__aire i:nth-child(3) { top: 66%; animation-delay: 0.27s; }
+.clave-secador__aire i:nth-child(4) { top: 42%; width: 30%; animation-delay: 0.4s; }
+@keyframes clave-aire {
+  0% {
+    opacity: 0;
+    transform: translateX(10%);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-190%);
+  }
+}
+/* El secador vibra mientras está encendido */
+.clave-secador.is-soplando .clave-secador__ico {
+  animation: clave-vibra 0.07s linear infinite alternate;
+}
+@keyframes clave-vibra {
+  from { transform: translate(0.4px, 0) rotate(-3deg); }
+  to { transform: translate(-0.4px, 0.3px) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clave-secador__l,
+  .clave-secador__c::before,
+  .clave-secador__aire i,
+  .clave-secador.is-soplando .clave-secador__ico {
+    animation: none;
   }
 }

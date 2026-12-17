@@ -70,3 +70,11 @@ export function telWa(tel) {
   const d = String(tel || '').replace(/\D/g, '');
   return d.length === 10 && d.startsWith('3') ? `57${d}` : d;
 }
+
+// Nombres escritos todo en mayúsculas o todo en minúsculas se muestran como nombre propio
+// ("DEL CARMEN MARTINEZ" → "Del Carmen Martinez"). Si ya vienen mezclados, se respetan.
+export function nombrePropio(nombre) {
+  const s = String(nombre || '').trim().replace(/\s+/g, ' ');
+  if (s !== s.toUpperCase() && s !== s.toLowerCase()) return s;
+  return s.toLocaleLowerCase('es-CO').replace(/(^|[\s'-])(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('es-CO'));
+}

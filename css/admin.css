@@ -3428,3 +3428,153 @@ html:has(dialog[open]) {
     width: 100%;
   }
 }
+
+/* ---------- Resumen en el celular: más compacto y ordenado ---------- */
+@media (max-width: 560px) {
+  .saludo h2 {
+    font-size: 1.65rem;
+  }
+  .saludo p {
+    font-size: 0.92rem;
+  }
+  /* Indicadores: número grande a la izquierda y su explicación al lado, en tarjetas bajas */
+  .kpis {
+    gap: 0.6rem;
+  }
+  .kpi {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "valor etq" "valor nota";
+    align-items: center;
+    column-gap: 0.65rem;
+    padding: 0.75rem 0.8rem;
+    border-radius: 16px;
+  }
+  .kpi__etq {
+    grid-area: etq;
+    align-self: end;
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+  .kpi__valor {
+    grid-area: valor;
+    margin: 0;
+    font-size: 1.85rem;
+    min-width: 1.1ch;
+  }
+  .kpi__nota {
+    grid-area: nota;
+    align-self: start;
+    font-size: 0.74rem;
+    line-height: 1.25;
+  }
+  .kpi:not(:has(.kpi__nota)) .kpi__etq {
+    align-self: center;
+  }
+  .kpi:not(:has(.kpi__nota)) {
+    grid-template-areas: "valor etq";
+  }
+
+  /* Tarjetas con menos margen para ganar ancho */
+  .contenido .tarjeta {
+    padding: 0.95rem 0.85rem;
+  }
+  .tarjeta__cabeza {
+    margin-bottom: 0.8rem;
+  }
+  .tarjeta__cabeza h2 {
+    font-size: 1.3rem;
+  }
+
+  /* Reserva por confirmar: fecha + datos arriba; acciones a todo el ancho abajo */
+  .pend {
+    grid-template-columns: 50px minmax(0, 1fr);
+    align-items: start;
+    gap: 0.55rem 0.75rem;
+    padding: 0.75rem;
+  }
+  .pend__fecha {
+    width: 50px;
+    padding: 0.35rem 0;
+  }
+  .pend__fecha strong {
+    font-size: 1.35rem;
+  }
+  .pend__info p {
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+  .pend__nombre {
+    white-space: normal !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.25 !important;
+    margin-bottom: 0.15rem !important;
+  }
+  .pend__acciones {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+    gap: 0.5rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed #efe2d9;
+  }
+  .pend__acciones .icon-btn {
+    flex: none;
+  }
+  .pend__acciones > .btn {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  /* Agenda de hoy: hora arriba del nombre para que el nombre tenga todo el ancho */
+  .linea__btn {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 0.6rem;
+    padding: 0.6rem 0.4rem;
+  }
+  .linea__hora {
+    font-size: 0.85rem;
+  }
+  .linea__txt strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Botón flotante: al bajar por la lista se encoge a un círculo para no tapar las tarjetas */
+@media (max-width: 960px) {
+  .barra__accion .btn:not(.btn--borde) {
+    transition: padding 0.2s ease, gap 0.2s ease, width 0.2s ease;
+  }
+  .fab-mini .barra__accion .btn:not(.btn--borde) {
+    width: 56px;
+    min-height: 56px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+  .fab-mini .barra__accion .btn:not(.btn--borde) .ico {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (max-width: 560px) {
+  /* El dinero no cabe al lado del texto: va arriba, debajo del título */
+  .kpi--dinero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "etq" "valor" "nota";
+    row-gap: 0.2rem;
+  }
+  .kpi--dinero .kpi__valor {
+    font-size: 1.45rem;
+    white-space: nowrap;
+  }
+  /* Si quedan en número impar, la última ocupa todo el ancho */
+  .kpi:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

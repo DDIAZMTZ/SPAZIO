@@ -2,7 +2,7 @@
 import * as api from '../api.js';
 import { el, vaciar, icono, I, badge, boton, vacio, enlaceWaCliente, trabajando, toast } from '../ui.js';
 import { abrirCita, cambiar, mensajeWa, nuevaCita } from '../cita.js';
-import { hora, fechaLarga, ymdDe, hoyYmd, sumarDias, inicioDia, precio, telVisible, diaCorto, diaNum, mesCorto } from '../../lib/format.js';
+import { hora, fechaLarga, ymdDe, hoyYmd, sumarDias, inicioDia, precio, telVisible, diaCorto, diaNum, mesCorto, nombrePropio } from '../../lib/format.js';
 
 const fNum = new Intl.NumberFormat('es-CO');
 
@@ -34,9 +34,9 @@ export async function render(raiz, ctx, { accion, silencioso } = {}) {
     'div',
     { class: 'kpis' },
     kpi('Citas hoy', String(deHoy.length), restantes.length ? `${restantes.length} por atender` : deHoy.length ? 'Todas atendidas' : 'Día libre'),
-    gestiona ? kpi('Por confirmar', String(pendientes.length), pendientes.length ? 'Reservas web esperando respuesta' : 'Todo al día', pendientes.length ? 'kpi--alerta' : '') : null,
+    gestiona ? kpi('Por confirmar', String(pendientes.length), pendientes.length ? 'Esperando respuesta' : 'Todo al día', pendientes.length ? 'kpi--alerta' : '') : null,
     kpi('Próximos 7 días', String(semana.length), 'Citas activas'),
-    ctx.rol === 'admin' ? kpi('Estimado de hoy', ingresos ? `$ ${fNum.format(ingresos)}` : '—', 'Según precios del catálogo') : null
+    ctx.rol === 'admin' ? kpi('Estimado de hoy', ingresos ? `$ ${fNum.format(ingresos)}` : '—', 'Según el catálogo', 'kpi--dinero') : null
   );
 
   // Por confirmar
@@ -63,7 +63,7 @@ export async function render(raiz, ctx, { accion, silencioso } = {}) {
           { class: 'pend' },
           el(
             'button',
-            { type: 'button', class: 'pend__fecha', onclick: () => abrirCita(c, ctx), 'aria-label': `Ver cita de ${c.customer_name}` },
+            { type: 'button', class: 'pend__fecha', onclick: () => abrirCita(c, ctx), 'aria-label': `Ver cita de ${nombrePropio(c.customer_name)}` },
             el('span', { class: 'pend__dia' }, diaCorto(ymdDe(c.starts_at))),
             el('strong', {}, diaNum(ymdDe(c.starts_at))),
             el('span', { class: 'pend__dia' }, mesCorto(ymdDe(c.starts_at)))
@@ -71,14 +71,14 @@ export async function render(raiz, ctx, { accion, silencioso } = {}) {
           el(
             'div',
             { class: 'pend__info' },
-            el('p', { class: 'pend__nombre' }, c.customer_name),
+            el('p', { class: 'pend__nombre' }, nombrePropio(c.customer_name)),
             el('p', {}, `${c.service_name} · ${hora(c.starts_at)}`),
             el('p', { class: 'pend__tel' }, telVisible(c.customer_phone), c.customer_address ? ` · ${c.customer_address}` : '')
           ),
           el(
             'div',
             { class: 'pend__acciones' },
-            wa ? el('a', { class: 'icon-btn icon-btn--wa', href: wa, target: '_blank', rel: 'noopener', title: 'Escribir por WhatsApp', 'aria-label': `WhatsApp a ${c.customer_name}` }, icono(I.wa)) : null,
+            wa ? el('a', { class: 'icon-btn icon-btn--wa', href: wa, target: '_blank', rel: 'noopener', title: 'Escribir por WhatsApp', 'aria-label': `WhatsApp a ${nombrePropio(c.customer_name)}` }, icono(I.wa)) : null,
             boton('', { clase: 'icon-btn', ico: I.der, titulo: 'Ver detalle', onclick: () => abrirCita(c, ctx) }),
             confirmarBtn
           )
@@ -101,7 +101,7 @@ export async function render(raiz, ctx, { accion, silencioso } = {}) {
           'button',
           { type: 'button', class: 'linea__btn', onclick: () => abrirCita(c, ctx) },
           el('span', { class: 'linea__hora' }, hora(c.starts_at)),
-          el('span', { class: 'linea__txt' }, el('strong', {}, c.customer_name), el('span', {}, `${c.service_name} · ${c.professional_name}`)),
+          el('span', { class: 'linea__txt' }, el('strong', {}, nombrePropio(c.customer_name)), el('span', {}, `${c.service_name} · ${c.professional_name}`)),
           badge(c.status)
         )
       )

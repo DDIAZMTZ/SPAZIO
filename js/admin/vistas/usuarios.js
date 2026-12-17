@@ -4,6 +4,7 @@ import * as api from '../api.js';
 import { el, vaciar, icono, I, boton, vacio, ventana, campo, mostrarAviso, trabajando, toast } from '../ui.js';
 import { fechaLarga, ymdDe, hora } from '../../lib/format.js';
 import * as v from '../../lib/validate.js';
+import { conSecador } from '../../lib/clave.js';
 
 const ROLES = {
   admin: { nombre: 'Administración', hace: 'Todo el panel: servicios, precios, horarios, equipo, usuarios, reportes y auditoría.' },
@@ -37,19 +38,15 @@ function selectorFicha(ctx, usuarioId, actual) {
   );
 }
 
+// La contraseña se ve con el secador; Generar la crea y la sopla para mostrarla.
 function campoClave(input) {
-  const ver = boton('Mostrar', { clase: 'btn btn--sm btn--borde', onclick: () => {
-    const oculto = input.type === 'password';
-    input.type = oculto ? 'text' : 'password';
-    ver.textContent = oculto ? 'Ocultar' : 'Mostrar';
-  } });
+  const secador = conSecador(input);
   const generar = boton('Generar', { clase: 'btn btn--sm btn--borde', onclick: () => {
     input.value = generarClave();
-    input.type = 'text';
-    ver.textContent = 'Ocultar';
     input.dispatchEvent(new Event('input'));
+    secador.mostrar();
   } });
-  return el('div', { class: 'clave-grupo' }, input, generar, ver);
+  return el('div', { class: 'clave-grupo' }, secador.nodo, generar);
 }
 
 function enlazarAyudaRol(rolSel, ayuda, filaFicha) {
