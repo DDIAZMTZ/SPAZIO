@@ -309,6 +309,35 @@ for (const quien of [recep, proUid]) {
 await as(admin);
 check((await db.query(`delete from storage.objects where name = $1`, [`galeria/${foto}.webp`])).affectedRows === 1, 'administración borra sus fotos');
 
+console.log('\nLogo del salón');
+const logo1 = 'marca/00000000-0000-4000-8000-0000000000a1.png';
+const logo2 = 'marca/00000000-0000-4000-8000-0000000000a2.webp';
+await as(admin);
+await db.query(`insert into storage.objects (bucket_id, name) values ('web', $1), ('web', $2)`, [logo1, logo2]);
+check(true, 'administración sube el logo a la carpeta marca/ (PNG y WebP)');
+await expectError(`insert into storage.objects (bucket_id, name) values ('web', 'marca/logo.svg')`, [], 'row-level security', 'el logo no se sube con un nombre o formato arbitrario (SVG)');
+await expectError(`select cambiar_logo('marca/00000000-0000-4000-8000-0000000000ff.png')`, [], 'archivo_no_encontrado', 'no se puede poner como logo un archivo que no existe');
+check((await q1(`select cambiar_logo($1) as antes`, [logo1])).antes === null, 'administración cambia el logo (antes no había)');
+check((await q1(`select cambiar_logo($1) as antes`, [logo2])).antes === logo1, 'al cambiarlo otra vez devuelve el anterior, para borrar ese archivo');
+check((await db.query(`select * from audit_log where entity = 'salons' and diff -> 'despues' ->> 'logo_path' = $1`, [logo2])).rows.length === 1, 'el cambio de logo queda en auditoría');
+for (const quien of [recep, proUid]) {
+  await as(quien);
+  await expectError(`select cambiar_logo(null)`, [], 'no_autorizado', `${quien === recep ? 'recepción' : 'el profesional'} no cambia el logo`);
+  await expectError(`insert into storage.objects (bucket_id, name) values ('web', 'marca/00000000-0000-4000-8000-0000000000b1.png')`, [], 'row-level security', `${quien === recep ? 'recepción' : 'el profesional'} no sube logos`);
+}
+await as(null, '9.9.9.9');
+check((await q1(`select logo_path from public_marca('spazio')`)).logo_path === logo2, 'el visitante lee la ruta del logo actual');
+await expectError(`select cambiar_logo(null)`, [], 'permission denied', 'el visitante no cambia el logo');
+await expectError(`update salons set logo_path = null`, [], 'permission denied', 'el visitante no escribe en la tabla de salones');
+await as(admin);
+check((await db.query(`update salons set logo_path = null`)).affectedRows === 0, 'ni la administración edita la tabla de salones directamente');
+check((await q1(`select cambiar_logo(null) as antes`)).antes === logo2, 'volver al logo original devuelve el que estaba');
+await as(null, '9.9.9.9');
+check((await q1(`select logo_path from public_marca('spazio')`)).logo_path === null, 'después de volver al original, la web usa el logo de siempre');
+await asAdminDb();
+await expectError(`update salons set logo_path = 'https://malo.co/logo.png'`, [], 'salons_logo_path_check', 'la ruta del logo no puede apuntar fuera del bucket');
+await db.query(`delete from storage.objects where name in ($1, $2)`, [logo1, logo2]);
+
 console.log('\nConfiguración de la base');
 await asAdminDb();
 check((await db.query(`select tablename from pg_tables where schemaname = 'public' and not rowsecurity`)).rows.length === 0, 'toda tabla de public tiene RLS');

@@ -2,6 +2,7 @@
 // Todo texto entra como texto (sin innerHTML). La base de datos vuelve a validar todo.
 import { configurado } from './lib/supabase.js';
 import { el, vaciar, mostrarAviso } from './lib/dom.js';
+import { logoSrc } from './lib/marca.js';
 import * as v from './lib/validate.js';
 import {
   precio, duracion, hora, hoyYmd, sumarDias, diaCorto, diaNum, mesCorto, fechaLarga,
@@ -88,7 +89,7 @@ function crearUI() {
         el(
           'div',
           { class: 'ag__marca' },
-          el('img', { src: '/img/logo-spazio.webp', alt: '', width: '44', height: '44' }),
+          el('img', { src: logoSrc(), alt: '', width: '44', height: '44' }),
           el('div', {}, el('p', { class: 'ag__eyebrow' }, 'Spazio Beauty & Nails'), el('h2', { id: 'ag-titulo' }, 'Agenda tu cita'))
         ),
         cerrar

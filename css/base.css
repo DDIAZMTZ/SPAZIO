@@ -201,3 +201,19 @@ a {
 .mt-lg {
   margin-top: 2.2rem;
 }
+
+/* ---------- Logo cambiado desde el panel ----------
+   js/marca-temprana.js marca la página si hay un logo propio: el de siempre queda oculto hasta que
+   js/lib/marca.js lo reemplaza. Si ese script no llegara a cargar, el logo de siempre aparece a los 1,5 s. */
+@keyframes logo-respaldo {
+  to {
+    visibility: visible;
+  }
+}
+html.logo-propio img[src="/img/logo-spazio.webp"] {
+  visibility: hidden;
+  animation: logo-respaldo 0s 1.5s forwards;
+}
+img[data-logo] {
+  object-fit: cover;
+}

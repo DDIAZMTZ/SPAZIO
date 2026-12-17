@@ -1,4 +1,7 @@
 // Comportamiento común de las páginas públicas. Sin innerHTML: solo atributos y texto.
+import { sincronizarLogo } from './lib/marca.js';
+
+sincronizarLogo();
 const cfg = window.APP_CONFIG || {};
 document.documentElement.classList.add('js');
 

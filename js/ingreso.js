@@ -1,6 +1,7 @@
 // Ventana flotante de Ingresar: primero se elige cómo entrar (cliente o rol del equipo) y luego,
 // en la misma ventana, Mis reservas (nombre + celular) o el inicio de sesión del panel.
 import { el, vaciar, mostrarAviso } from './lib/dom.js';
+import { logoSrc } from './lib/marca.js';
 import * as v from './lib/validate.js';
 
 const ROLES = {
@@ -55,7 +56,7 @@ function crearUI() {
       el(
         'header',
         { class: 'ag__cabeza' },
-        el('div', { class: 'ag__marca' }, el('img', { src: '/img/logo-spazio.webp', alt: '', width: '52', height: '52' }), el('div', {}, eyebrow, titulo)),
+        el('div', { class: 'ag__marca' }, el('img', { src: logoSrc(), alt: '', width: '52', height: '52' }), el('div', {}, eyebrow, titulo)),
         cerrar
       ),
       cuerpo

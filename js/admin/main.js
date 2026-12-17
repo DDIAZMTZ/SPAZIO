@@ -4,6 +4,7 @@ import * as api from './api.js';
 import { el, vaciar, mostrarAviso, icono, I, toast, boton, cargando } from './ui.js';
 import { hora, fechaLarga, ymdDe, hoyYmd, sumarDias, inicioDia } from '../lib/format.js';
 import * as v from '../lib/validate.js';
+import { logoSrc, sincronizarLogo } from '../lib/marca.js';
 
 const app = document.getElementById('app');
 
@@ -19,6 +20,7 @@ const SECCIONES = [
   { id: 'servicios', titulo: 'Servicios y precios', ico: I.servicios, roles: ['admin'], carga: () => import('./vistas/servicios.js') },
   { id: 'promociones', titulo: 'Promociones', ico: I.promociones, roles: ['admin'], carga: () => import('./vistas/promociones.js') },
   { id: 'galeria', titulo: 'Galería', ico: I.galeria, roles: ['admin'], carga: () => import('./vistas/galeria.js') },
+  { id: 'logo', titulo: 'Logo', ico: I.logo, roles: ['admin'], carga: () => import('./vistas/logo.js') },
   { id: 'equipo', titulo: 'Equipo', ico: I.equipo, roles: ['admin'], carga: () => import('./vistas/equipo.js') },
   { id: 'usuarios', titulo: 'Usuarios', ico: I.usuarios, roles: ['admin'], carga: () => import('./vistas/usuarios.js') },
   { id: 'reportes', titulo: 'Reportes', ico: I.reportes, roles: ['admin'], carga: () => import('./vistas/reportes.js') },
@@ -162,7 +164,7 @@ function pantallaIngreso({ modo = 'ingresar', mensaje } = {}) {
       el(
         'section',
         { class: 'login__marca' },
-        el('img', { src: '/img/logo-spazio.webp', alt: '', width: '72', height: '72' }),
+        el('img', { src: logoSrc(), alt: '', width: '72', height: '72' }),
         el('p', { class: 'login__eyebrow' }, 'Spazio Beauty & Nails'),
         el('h2', {}, 'Panel de reservas'),
         el('p', {}, 'Recibe las reservas de la web al instante, confírmalas y gestiona la agenda del salón.')
@@ -203,7 +205,7 @@ function estructura() {
       el(
         'aside',
         { class: 'lateral' },
-        el('a', { class: 'lateral__marca', href: '#resumen' }, el('img', { src: '/img/logo-spazio.webp', alt: '', width: '40', height: '40' }), el('span', {}, el('strong', {}, 'Spazio'), el('small', {}, 'Panel de reservas'))),
+        el('a', { class: 'lateral__marca', href: '#resumen' }, el('img', { src: logoSrc(), alt: '', width: '40', height: '40' }), el('span', {}, el('strong', {}, 'Spazio'), el('small', {}, 'Panel de reservas'))),
         el('nav', { class: 'lateral__nav', 'aria-label': 'Secciones' }, enlaces),
         el(
           'div',
@@ -357,7 +359,7 @@ async function revisarNuevas({ avisar = true } = {}) {
       },
     });
     if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-      const n = new Notification('Nueva reserva en Spazio', { body: texto.replace('Nueva reserva: ', ''), icon: '/img/apple-touch-icon.png', tag: c.id });
+      const n = new Notification('Nueva reserva en Spazio', { body: texto.replace('Nueva reserva: ', ''), icon: logoSrc(), tag: c.id });
       n.onclick = () => {
         window.focus();
         location.hash = '#reservas';
@@ -458,4 +460,5 @@ supabase?.auth.onAuthStateChange((evento) => {
   if (evento === 'SIGNED_OUT' && refs) location.replace('/admin');
 });
 
+sincronizarLogo();
 arrancar();

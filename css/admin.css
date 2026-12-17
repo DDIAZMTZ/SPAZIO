@@ -2692,3 +2692,216 @@ html:has(dialog[open]) {
 .admin .campo input[list]::-webkit-calendar-picker-indicator {
   margin: 0;
 }
+
+/* ---------- Logo ---------- */
+.logo-admin__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.logo-admin__cabeza h2 {
+  margin: 0 0 0.25rem;
+}
+.logo-admin__cabeza .sub {
+  max-width: 52ch;
+  margin: 0;
+}
+.logo-admin__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.logo-muestras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+}
+.logo-muestra {
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+.logo-muestra figcaption {
+  font-size: 0.8rem;
+  color: var(--marron, #6b4a46);
+}
+.logo-muestra__marca {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 118px;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+}
+.logo-muestra__marca span {
+  display: grid;
+  line-height: 1.05;
+}
+.logo-muestra__marca strong {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 600;
+}
+.logo-muestra__marca small {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.logo-muestra__emblema {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid var(--dorado);
+  padding: 2px;
+  background: var(--vino);
+  object-fit: cover;
+  box-shadow: 0 6px 16px rgba(92, 4, 6, 0.22);
+}
+.logo-muestra--encabezado .logo-muestra__marca {
+  background: var(--crema);
+  border: 1px solid rgba(107, 74, 70, 0.14);
+  color: var(--vino);
+}
+.logo-muestra--encabezado small {
+  color: #9a7352;
+}
+.logo-muestra--pie .logo-muestra__marca {
+  background: var(--vino-profundo);
+  color: var(--crema);
+}
+.logo-muestra--pie small {
+  color: var(--dorado);
+}
+.logo-muestra__emblema--pie {
+  width: 76px;
+  height: 76px;
+  border-width: 2.5px;
+  padding: 3px;
+}
+.logo-muestra--ventana .logo-muestra__marca {
+  background: var(--vino);
+  color: var(--crema);
+}
+.logo-muestra--ventana strong {
+  font-size: 1.45rem;
+}
+.logo-muestra--ventana small {
+  font-family: inherit;
+  font-size: 0.72rem;
+  color: var(--dorado);
+}
+.logo-muestra__emblema--ventana {
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  background: var(--vino-profundo);
+  box-shadow: none;
+}
+.logo-muestra--pestana .logo-muestra__marca {
+  align-items: flex-end;
+  padding-bottom: 0;
+  background: #dfe3e8;
+}
+.logo-muestra__tab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(100%, 230px);
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px 10px 0 0;
+  background: #fff;
+  font-size: 0.82rem;
+  color: #3c4043;
+}
+.logo-muestra__tab span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.logo-muestra__pestana {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.logo-ajustes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+.logo-ajustes + .sub {
+  margin: 0.8rem 0 1.1rem;
+}
+.logo-ajustes fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.logo-ajustes legend {
+  margin-bottom: 0.45rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.logo-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.logo-opcion {
+  position: relative;
+  cursor: pointer;
+}
+.logo-opcion input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.logo-opcion span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.45rem 0.9rem;
+  border: 1.5px solid rgba(107, 74, 70, 0.25);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  background: #fff;
+}
+.logo-opcion input:checked + span {
+  border-color: var(--vino);
+  background: var(--vino);
+  color: var(--crema);
+}
+.logo-opcion input:focus-visible + span {
+  outline: 2px solid var(--dorado);
+  outline-offset: 2px;
+}
+.logo-opcion--transparente span::before,
+.logo-opcion--crema span::before,
+.logo-opcion--blanco span::before,
+.logo-opcion--vino span::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+.logo-opcion--transparente span::before {
+  background: repeating-conic-gradient(#d9d9d9 0 25%, #fff 0 50%) 0 0 / 7px 7px;
+}
+.logo-opcion--crema span::before {
+  background: #f8f0ea;
+}
+.logo-opcion--blanco span::before {
+  background: #fff;
+}
+.logo-opcion--vino span::before {
+  background: #5c0406;
+}

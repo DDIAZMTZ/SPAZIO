@@ -23,6 +23,7 @@ export const MENSAJES = {
   correo_invalido: 'Escribe un correo válido.',
   correo_existente: 'Ya existe una cuenta con ese correo.',
   clave_invalida: 'La contraseña debe tener entre 8 y 72 caracteres.',
+  archivo_no_encontrado: 'El archivo no terminó de subirse. Inténtalo de nuevo.',
 };
 
 export const GENERICO = 'No pudimos completar la operación. Revisa tu conexión e inténtalo de nuevo.';

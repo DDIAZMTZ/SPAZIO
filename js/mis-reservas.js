@@ -2,6 +2,7 @@
 // Sin contraseña y sin guardar nada en el navegador. La base de datos verifica cada operación.
 import { configurado } from './lib/supabase.js';
 import { el, vaciar, mostrarAviso } from './lib/dom.js';
+import { logoSrc } from './lib/marca.js';
 import * as v from './lib/validate.js';
 import {
   hora, hoyYmd, sumarDias, diaCorto, diaNum, mesCorto, fechaLarga, horaNum, diaSemana, ymdDe, mesAnio,
@@ -226,7 +227,7 @@ function ventana(tituloTexto, { angosta = false } = {}) {
         el(
           'div',
           { class: 'ag__marca' },
-          el('img', { src: '/img/logo-spazio.webp', alt: '', width: '44', height: '44' }),
+          el('img', { src: logoSrc(), alt: '', width: '44', height: '44' }),
           el('div', {}, el('p', { class: 'ag__eyebrow' }, 'Mis reservas'), el('h2', { id: 'mr-v-titulo' }, tituloTexto))
         ),
         cerrar

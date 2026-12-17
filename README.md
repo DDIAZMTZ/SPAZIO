@@ -47,6 +47,7 @@ Una cita reagendada vuelve a *pendiente* para que el salón la confirme. Hay un 
 | Horarios y cierres | Horario del salón, festivos, vacaciones y bloqueos de agenda. El profesional ve **Mi horario**: su horario semanal y sus bloqueos | Horario del salón: administración. Bloqueos: recepción. Lo suyo: profesional |
 | Servicios y precios | Crear y editar servicios, precios y duración, y ocultarlos de la web | Administración |
 | Promociones | Franja de temporada en el inicio de la web: título, texto, sello ("20%", "2x1"), foto, botón (reservar un servicio ya elegido, ver servicios o WhatsApp) y fechas de inicio y fin. Se pausa con un interruptor y se quita sola al terminar | Administración |
+| Logo | Cambiar el logo del salón con vista previa (encabezado, pie, ventana de reservas y pestaña), elegir si se ve completo o llena el círculo y el fondo. Se aplica en toda la web, las ventanas y el panel; "Volver al original" restaura el de siempre | Administración |
 | Galería | Subir fotos de trabajos reales a la sección "Nuestro trabajo" (`/reservar#galeria`): etiqueta, descripción, orden, ocultar y borrar. Las fotos se reducen y se convierten a WebP en el navegador, sin datos EXIF (ubicación GPS, cámara) | Administración |
 | Equipo | Profesionales, servicios que atiende cada uno y su horario semanal | Administración |
 | Usuarios | Crear cuentas del equipo con contraseña, cambiar rol, vincular la ficha del profesional, desactivar y asignar contraseña nueva | Administración |
@@ -72,6 +73,8 @@ que el profesional maneje su horario y sus bloqueos, y las funciones de usuarios
 La migración `…08_galeria_promociones.sql` crea `gallery_photos` y `promotions`, las funciones públicas `public_gallery` y
 `public_promotions`, y el bucket público `web` de Storage (máximo 3 MB por archivo, solo WebP o JPEG) con sus permisos: solo la
 administración sube, cambia o borra archivos.
+La migración `…09_logo.sql` agrega el logo administrable: la columna `salons.logo_path`, la carpeta `marca/` del bucket (WebP o PNG),
+`cambiar_logo` (solo administración; comprueba que el archivo exista y deja el cambio en auditoría) y la función pública `public_marca`.
 
 **Edge Function `usuarios-equipo`** (`supabase/functions/usuarios-equipo/index.ts`): crea cuentas del equipo y asigna contraseñas desde la sección
 *Usuarios*. Es la única pieza que usa la clave de servicio, y solo responde a una sesión activa con rol de administración.
@@ -152,7 +155,7 @@ npm install
 npm test
 ```
 
-Aplica las migraciones en un Postgres embebido (PGlite) que emula Supabase y verifica 100 reglas: reserva sin cuenta y sus validaciones, que una hora ocupada nunca aparezca libre (citas que se cruzan, servicios largos, todo el equipo ocupado, cierres y bloqueos, cancelar y reprogramar, hora de cierre y anticipación mínima), Mis reservas (nombre y celular, reagendar, cancelar, plazo y límite de intentos), permisos del profesional sobre su horario, usuarios y reportes solo para administración, galería y promociones (el visitante ve solo lo visible y vigente; nadie más que la administración sube o borra fotos),
+Aplica las migraciones en un Postgres embebido (PGlite) que emula Supabase y verifica 117 reglas: reserva sin cuenta y sus validaciones, que una hora ocupada nunca aparezca libre (citas que se cruzan, servicios largos, todo el equipo ocupado, cierres y bloqueos, cancelar y reprogramar, hora de cierre y anticipación mínima), Mis reservas (nombre y celular, reagendar, cancelar, plazo y límite de intentos), permisos del profesional sobre su horario, usuarios y reportes solo para administración, galería y promociones (el visitante ve solo lo visible y vigente; nadie más que la administración sube o borra fotos), el logo (solo la administración lo cambia y solo con archivos de `marca/`),
 límites por celular y por conexión, que los visitantes no lean clientes ni citas, permisos de recepción y administración,
 reprogramación, reparto de una misma hora entre profesionales, la restricción contra citas cruzadas y que toda tabla tenga RLS.
 

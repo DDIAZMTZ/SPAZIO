@@ -203,3 +203,12 @@ export async function borrarPromo(p) {
   await q(supabase.from('promotions').delete().eq('id', p.id));
   await borrarArchivo(p.image_path);
 }
+
+// ---------- Logo ----------
+export async function logoActual() {
+  const { data, error } = await supabase.from('salons').select('logo_path').maybeSingle();
+  if (error) throw new Error(traducir(error));
+  return data?.logo_path || null;
+}
+// Pone el logo (o null para volver al original) y devuelve la ruta del anterior.
+export const cambiarLogo = (ruta) => rpc('cambiar_logo', { p_path: ruta });
