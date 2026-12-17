@@ -217,3 +217,25 @@ html.logo-propio img[src="/img/logo-spazio.webp"] {
 img[data-logo] {
   object-fit: cover;
 }
+
+/* ---------- Presentación del logo al abrir la web (js/intro.js) ----------
+   Mientras carga, una cortina del mismo color de la presentación tapa la página. Si el script no
+   llegara a cargar, la cortina se va sola a los 3,5 s y el logo del encabezado vuelve a verse a los 6 s. */
+@keyframes intro-respaldo {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+html.intro:not(.intro-lista) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: radial-gradient(circle at 50% 46%, #fffaf6 0, #f8f0ea 45%, #efe1d6 100%);
+  animation: intro-respaldo 0.4s 3.5s forwards;
+}
+html.intro .header .marca__emblema {
+  visibility: hidden;
+  animation: logo-respaldo 0s 6s forwards;
+}

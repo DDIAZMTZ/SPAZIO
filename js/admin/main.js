@@ -272,10 +272,15 @@ function menu(abrir = !document.body.classList.contains('nav-abierta')) {
   refs?.mas.setAttribute('aria-expanded', String(abrir));
 }
 
+// Mientras el dedo (o el mouse) está apoyado no se quita la franja del sonido: si se quitara, la página
+// subiría, el botón tocado se correría y ese primer toque se perdería.
+let tocando = false;
 function pintarSonido() {
   if (!refs) return;
   estadoCampana(refs.campana);
-  refs.avisoSonido.hidden = ctx.rol === 'professional' || alarma.preferencias().volumen === 'silencio' || alarma.sonidoListo();
+  const ocultar = ctx.rol === 'professional' || alarma.preferencias().volumen === 'silencio' || alarma.sonidoListo();
+  if (ocultar && tocando && !refs.avisoSonido.hidden) return;
+  refs.avisoSonido.hidden = ocultar;
 }
 
 const iniciales = (n) =>
@@ -424,6 +429,15 @@ function iniciarVivo() {
   const habilitar = () => {
     if (!alarma.sonidoListo()) alarma.desbloquearSonido();
   };
+  const soltar = () => {
+    if (!tocando) return;
+    tocando = false;
+    setTimeout(pintarSonido, 0); // después de que el botón tocado reciba su clic
+  };
+  document.addEventListener('pointerdown', () => (tocando = true), true);
+  document.addEventListener('click', soltar, true);
+  document.addEventListener('pointercancel', soltar, true);
+  document.addEventListener('pointerup', () => setTimeout(soltar, 350), true); // arrastres sin clic
   document.addEventListener('pointerdown', habilitar, true);
   document.addEventListener('keydown', habilitar, true);
   alarma.alCambiarSonido(pintarSonido);

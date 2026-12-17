@@ -11,6 +11,7 @@ HTML, CSS y JavaScript sin framework en **Vercel**, y **Supabase** como backend 
 | --- | --- |
 | `/` | Portada, quiénes somos, reserva en 4 pasos, servicios, nuestro trabajo, ubicación y horarios |
 | `/servicios` | Catálogo por categoría (cabello, uñas, belleza), leído de la base de datos |
+| Presentación | Al abrir la web (una vez por visita), el logo aparece en el centro y vuela a su lugar en el encabezado. Con el logo navideño de siempre, el gorro le cae desde arriba (`img/intro/logo-sin-gorro.webp` y `img/intro/gorro.webp` salen de ese logo: si se cambia el archivo del logo de siempre, hay que rehacerlas). Con un logo subido desde el panel, la entrada es otra: aro dorado, el logo se abre y un destello. Tocar la pantalla la salta y no aparece si el dispositivo pide reducir el movimiento (`js/intro.js`) |
 | `/nosotros` | Historia, dirección, horarios, WhatsApp e Instagram |
 | `/reservar` | Galería, reserva en línea y preguntas frecuentes |
 | `/ingresar` | Respaldo sin JavaScript. En el sitio, el botón **Ingresar** abre una ventana flotante: se elige **Mis reservas** (clientes) o el rol del equipo, y ahí mismo aparece el inicio de sesión |

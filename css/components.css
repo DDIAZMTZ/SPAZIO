@@ -2984,3 +2984,127 @@
     animation: none;
   }
 }
+
+/* ---------- Presentación del logo al abrir la web (js/intro.js) ---------- */
+.intro {
+  --tam: min(54vw, 36vh, 260px);
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.intro__fondo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 46%, #fffaf6 0, #f8f0ea 45%, #efe1d6 100%);
+}
+/* Copia del logo del encabezado (mismo aro dorado y fondo vino), en grande */
+.intro__logo {
+  position: relative;
+  width: var(--tam);
+  height: var(--tam);
+  border-radius: 50%;
+  border: calc(var(--tam) * 0.027) solid var(--dorado);
+  padding: calc(var(--tam) * 0.027);
+  background: var(--vino);
+  box-shadow: 0 18px 40px rgba(92, 4, 6, 0.28);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.intro__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+/* El gorro, recortado del logo, en el mismo sitio donde está dibujado (caja 14,50 · 48×49 de 180 px) */
+.intro__gorro {
+  position: absolute;
+  left: calc(var(--tam) * 0.027 + (var(--tam) * 0.892) * 0.0778);
+  top: calc(var(--tam) * 0.027 + (var(--tam) * 0.892) * 0.2778);
+  width: calc(var(--tam) * 0.892 * 0.2667);
+  height: calc(var(--tam) * 0.892 * 0.2722);
+  transform-origin: 55% 85%;
+  filter: drop-shadow(0 4px 6px rgba(43, 10, 11, 0.25));
+  opacity: 0;
+}
+.intro__gorro.is-cayendo {
+  opacity: 1;
+}
+.intro__chispa {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+.intro__chispa--oro {
+  background: var(--dorado);
+  box-shadow: 0 0 6px rgba(201, 162, 126, 0.9);
+}
+
+/* Logo cambiado desde el panel: aro que se dibuja, el logo se abre, onda y destello */
+.intro--propio .intro__logo {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.4s ease;
+}
+.intro--propio .intro__logo.is-abierto {
+  border-color: var(--dorado);
+  background: var(--vino);
+  box-shadow: 0 18px 40px rgba(92, 4, 6, 0.28);
+}
+.intro--propio .intro__img {
+  clip-path: circle(0% at 50% 50%);
+}
+.intro__aro {
+  position: absolute;
+  inset: calc(var(--tam) * -0.027);
+  width: calc(100% + var(--tam) * 0.054);
+  height: calc(100% + var(--tam) * 0.054);
+  overflow: visible;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.intro__aro circle {
+  fill: none;
+  stroke: var(--dorado);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.intro__logo.is-abierto .intro__aro {
+  opacity: 0;
+  transition: opacity 0.3s ease 0.2s;
+}
+.intro__onda {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--dorado);
+  opacity: 0;
+  pointer-events: none;
+}
+.intro__brillo {
+  position: absolute;
+  inset: calc(var(--tam) * 0.027);
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.intro__brillo i {
+  position: absolute;
+  inset: -20%;
+  transform: translateX(-130%) rotate(20deg);
+  background: linear-gradient(90deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%);
+}
